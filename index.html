@@ -138,6 +138,7 @@ section h2{font-size:32px;margin-bottom:16px}
 <header class="wrap">
   <h1>BIS в мультиках</h1>
   <p>Basics of Information Systems, подготовка к файналу: 15 серий, по одной на каждую неделю курса. Профессор объясняет, Сэм спрашивает и попадается в ловушки с мидтерма и эндтерма. Объяснения на русском, термины на английском, как на экзамене.</p>
+  <p><a href="videos.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:#f7e463;color:#0b1433;font-weight:700;text-decoration:none">Смотреть как видео: перемотка, субтитры, скачать</a></p>
 </header>
 <main class="wrap">
   <div class="player" id="player">
@@ -242,7 +243,7 @@ function setLine(i){
 }
 function talk(){const w=EPS[E].scenes[S].l[L]?.who;$("prof").classList.toggle("talk",playing&&w==="PROF");$("sam").classList.toggle("talk",playing&&w==="SAM")}
 function reveal(){
-  for(const el of $("scene").querySelectorAll(".x"))el.classList.toggle("in",T>=+el.dataset.t);
+  for(const el of $("scene").querySelectorAll(".x[data-t]"))el.classList.toggle("in",T>=+el.dataset.t);
   const tr=$("trap");if(tr){const o=tr.querySelectorAll(".opt");o[+tr.dataset.w]?.classList.toggle("bad",T>=+tr.dataset.bad&&T<+tr.dataset.good);const g=T>=+tr.dataset.good;o[+tr.dataset.k].classList.toggle("good",g);tr.classList.toggle("solved",g)}
   const f=$("dots").children[S]?.firstChild;const sc=EPS[E].scenes[S];const TT=timeline[timeline.length-1]+dur(sc.l[sc.l.length-1])+GAP;if(f)f.style.setProperty("--p",Math.min(100,T/TT*100)+"%");
 }
