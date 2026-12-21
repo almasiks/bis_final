@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BIS тренажёр к файналу</title>
-<meta name="claude:search" content="Practice test trainer for a Basics of Information Systems final exam: five variants with 30 multiple-choice questions and 5 open questions each, covering all 15 weeks. Students answer, see instant feedback or take a timed exam mode, then reveal model answers and score themselves out of 40. Dark navy quiz app with yellow accents.">
+<meta name="claude:search" content="Practice trainer for a Basics of Information Systems final exam: five full exam variants (30 multiple-choice plus 5 open questions), 14 topic drills of 12 questions per syllabus week, a mistakes review and a random mix. Instant feedback or timed exam mode, keyboard answering, progress per topic. Dark navy quiz app with yellow accents.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b1433;--bg2:#121d47;--bg3:#1a2759;--ink:#eef1ff;--mut:#a9b3dd;--y:#f7e463;--t:#4fc1c6;--r:#ff7a66;--g:#7be0a4}
@@ -20,50 +20,54 @@ a{color:var(--t)}
 </head>
 <body>
 <style>
-header{padding:28px 0 18px}
+header{padding:28px 0 14px}
 header h1{font-size:clamp(32px,5vw,50px)}
-header p{margin:8px 0 0;color:var(--mut);max-width:68ch}
+header p{margin:8px 0 0;color:var(--mut);max-width:70ch}
 header nav{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
 header nav a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;background:#ffffff12;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.tabs button{min-height:46px;padding:0 18px;border-radius:12px;background:#ffffff12;font:800 16px Manrope,system-ui,sans-serif}
+.tabs button[aria-pressed=true]{background:var(--y);color:#0b1433}
+.tabs .cnt{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:8px;background:var(--r);color:#fff;font-size:13px;line-height:22px}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid #ffffff1a;padding:10px 0}
-.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
-.vars{display:flex;gap:6px}
-.vars button{min-width:44px;height:44px;border-radius:12px;background:#ffffff14;font-weight:800;font-family:Manrope,system-ui,sans-serif}
-.vars button[aria-pressed=true]{background:var(--y);color:#0b1433}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-width:44px;height:44px;padding:0 12px;border-radius:12px;background:#ffffff14;font-weight:800;font-family:Manrope,system-ui,sans-serif}
+.seg button[aria-pressed=true]{background:var(--y);color:#0b1433}
 .mode{display:flex;background:#ffffff14;border-radius:12px;padding:3px}
 .mode button{height:38px;padding:0 12px;border-radius:9px;background:none;font-weight:700;font-size:14px}
 .mode button[aria-pressed=true]{background:var(--t);color:#0b1433}
+.tool{height:44px;padding:0 14px;border-radius:12px;background:#ffffff14;font-weight:700;font-size:14px}
 .stat{margin-left:auto;display:flex;gap:14px;align-items:center;font-variant-numeric:tabular-nums;font-size:14px;color:var(--mut)}
 .stat b{color:var(--ink);font-size:18px}
 .timer b{color:var(--y)}
 .prog{height:6px;background:#ffffff14;border-radius:3px;margin-top:8px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--y);width:0;transition:width .3s}
+.kbd{font-size:13px;color:var(--mut);margin-top:6px}
+.kbd kbd{background:#ffffff18;border-radius:5px;padding:0 6px;font:700 12px Inter,system-ui,sans-serif}
 </style>
 <header class="wrap">
   <h1>BIS: тренажёр к файналу</h1>
-  <p>5 вариантов в формате SAMPLE: 30 тестовых вопросов по 1 баллу и 5 открытых по 2 балла, всего 40. Вопросы по всем 15 неделям курса. Варианты ответов перемешаны, буква правильного ответа ничего не подсказывает.</p>
+  <p>5 полных вариантов в формате SAMPLE (30 тестов + 5 открытых = 40 баллов), 14 тем по 12 вопросов, работа над ошибками и случайный микс. Всего 318 тестовых вопросов, варианты ответов перемешаны.</p>
   <nav><a href="./">Мультики</a><a href="videos.html">Видео</a></nav>
-</header>
-<div class="bar">
-  <div class="wrap">
-    <div class="vars" id="vars" role="group" aria-label="Вариант"></div>
-    <div class="mode" role="group" aria-label="Режим">
-      <button id="mTrain" aria-pressed="true">Тренировка</button>
-      <button id="mExam" aria-pressed="false">Экзамен 2 ч</button>
-    </div>
-    <div class="stat"><span>Отвечено <b id="sAns">0</b>/30</span><span id="sScoreW">Верно <b id="sScore">0</b></span><span class="timer" id="timerW" hidden>⏱ <b id="timer">2:00:00</b></span></div>
+  <div class="tabs" id="tabs" role="group" aria-label="Режим тренажёра">
+    <button data-tab="var">Варианты</button><button data-tab="top">По темам</button><button data-tab="err">Ошибки<span class="cnt" id="errCnt"></span></button><button data-tab="mix">Микс 30</button>
   </div>
+</header>
+<div class="bar" id="bar">
+  <div class="wrap" id="barRow"></div>
   <div class="wrap"><div class="prog"><i id="prog"></i></div></div>
 </div>
 
 <style>
-main{padding:20px 0 60px}
-h2.part{font-size:28px;margin:26px 0 6px}
-.lead{color:var(--mut);margin:0 0 16px}
-.q{background:var(--bg2);border-radius:16px;padding:16px 18px;margin:12px 0}
+main{padding:16px 0 60px}
+h2.part{font-size:28px;margin:22px 0 6px}
+.lead{color:var(--mut);margin:0 0 14px}
+.q{background:var(--bg2);border-radius:16px;padding:16px 18px;margin:12px 0;scroll-margin-top:120px}
+.q.cur{outline:2px solid #f7e46355}
 .qh{display:flex;gap:10px;align-items:baseline}
 .qn{font:800 15px Manrope,system-ui,sans-serif;color:var(--y);flex:none}
-.wk{flex:none;margin-left:auto;font-size:12px;color:var(--mut);background:#ffffff10;border-radius:6px;padding:2px 8px}
+.wk{flex:none;margin-left:auto;font-size:12px;color:var(--mut);background:#ffffff10;border-radius:6px;padding:2px 8px;white-space:nowrap}
 .qt{margin:0;font-weight:500}
 .opts{display:grid;gap:8px;margin-top:12px}
 .opt{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--bg3);border-radius:12px;padding:10px 12px;min-height:44px;border:2px solid transparent;transition:border-color .15s,background .15s}
@@ -75,17 +79,19 @@ h2.part{font-size:28px;margin:26px 0 6px}
 .opt[disabled]{cursor:default}
 .ex{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#ffffff0c;font-size:15px}
 .ex b{color:var(--g)}.ex.bad b{color:var(--r)}
-.q.hide{display:none}
+.empty{background:var(--bg2);border-radius:16px;padding:24px;color:var(--mut)}
+.back{min-height:44px;padding:0 14px;border-radius:12px;background:#ffffff14;font-weight:700;margin:6px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{text-align:left;background:var(--bg2);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-height:128px;border:2px solid transparent}
+.card:hover{border-color:#ffffff30}
+.card .w{font:800 28px/1 Manrope,system-ui,sans-serif;color:var(--y)}
+.card b{font:800 16px/1.2 Manrope,system-ui,sans-serif}
+.card small{color:var(--mut);font-size:13px;margin-top:auto}
+.card .pb{height:6px;border-radius:3px;background:#ffffff14;overflow:hidden;display:flex}
+.card .pb i{display:block;height:100%}
+.card.done{border-color:#7be0a466}
 </style>
-<main class="wrap" id="main">
-  <h2 class="part">Part A · 30 тестовых вопросов</h2>
-  <p class="lead" id="leadA"></p>
-  <div id="qa"></div>
-  <h2 class="part">Part B · 5 открытых вопросов</h2>
-  <p class="lead">Напиши ответ, потом открой эталон и честно оцени себя: 0, 1 или 2 балла. Схема ответа: термин → факт из кейса → последствие → решение, а в расчётах формула → подстановка → вывод.</p>
-  <div id="qb"></div>
-  <div id="sum"></div>
-</main>
+<main class="wrap" id="main"></main>
 
 <style>
 .ob textarea{width:100%;min-height:110px;margin-top:12px;background:var(--bg3);color:var(--ink);border:1px solid #ffffff22;border-radius:12px;padding:10px 12px;font:16px/1.5 Inter,system-ui,sans-serif;resize:vertical}
@@ -96,11 +102,11 @@ h2.part{font-size:28px;margin:26px 0 6px}
 .pts button{width:44px;height:44px;border-radius:12px;background:#ffffff14;font-weight:800}
 .pts button[aria-pressed=true]{background:var(--t);color:#0b1433}
 .model{margin-top:10px;padding:12px 14px;border-radius:12px;background:#4fc1c61a;border-left:4px solid var(--t)}
-.summary{margin-top:30px;background:var(--bg2);border-radius:18px;padding:20px}
+.summary{margin-top:28px;background:var(--bg2);border-radius:18px;padding:20px}
 .summary h3{font-size:26px}
 .big{font:800 clamp(40px,8vw,64px)/1 Manrope,system-ui,sans-serif;color:var(--y);margin:10px 0}
 .summary p{color:var(--mut);margin:6px 0}
-.weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:14px}
+.weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:14px}
 .weeks div{background:var(--bg3);border-radius:10px;padding:8px 10px;font-size:14px}
 .weeks div b{display:block;font-family:Manrope,system-ui,sans-serif}
 .weeks .lo{outline:2px solid var(--r)}
@@ -319,99 +325,371 @@ const OPEN = [
  ["A government wants to put its land registry on a public blockchain to stop fraud. Evaluate the benefits and limits and give a recommendation.", "Плюсы: immutability — запись нельзя тайно изменить, прозрачность и история владения. Ограничения: oracle problem — блокчейн не проверяет, правдива ли запись; фальшивая продажа, внесённая коррумпированным чиновником, останется навсегда; публичный блокчейн открыт всем. Рекомендация: permissioned blockchain с известными участниками, проверка документов до записи, процедура исправления ошибок через новую запись."]
 ]];
 
+// По 12 новых вопросов на каждую тему силлабуса (W1–W14). Формат как в TOPICS.
+const TOPIC12 = [
+{ w: "W1", name: "Introduction to IS", q: [
+ ["Which best defines an information system?", ["A set of computers only", "People, hardware, software, data, networks and procedures that collect, process, store and distribute information", "A single database", "The internet"], 1, "IS — это не только техника, а связка людей, технологий, данных и процедур."],
+ ["Which is an example of knowledge in the DIKW hierarchy?", ["Raw sales numbers from cash registers", "A formatted monthly sales report", "Understanding why sales drop every August", "Deciding to launch an August promotion"], 2, "Knowledge — понимание причин и закономерностей."],
+ ["Which is an example of wisdom (applying knowledge to act)?", ["Temperature readings of 21°C and 23°C", "Average temperature per month", "Understanding that heat waves raise ice-cream demand", "Deciding to double ice-cream stock before forecast heat waves"], 3, "Wisdom — решение, что делать, на основе знания."],
+ ["Valuable information is:", ["Accurate, timely and relevant", "Large, expensive and complex", "Encrypted, hidden and raw", "Unstructured, delayed and old"], 0, "Ценная информация точная, своевременная и полезная для решения."],
+ ["Which is a structured decision typically made at the operational level?", ["Whether to enter the Chinese market", "Reordering stock when it falls below 50 units", "Designing a five-year strategy", "Choosing a merger partner"], 1, "Повторяющееся решение по правилу — структурированное, операционный уровень."],
+ ["Unstructured, long-term decisions are typically made at the:", ["Operational level", "Strategic level", "Clerical level", "Machine level"], 1, "Стратегический уровень, топ-менеджмент."],
+ ["An expert system:", ["Captures human expert knowledge as rules to give advice", "Records daily transactions", "Stores backup copies", "Manages network traffic"], 0, "Правила «если… то…» на основе знаний эксперта."],
+ ["The purpose of a knowledge management system is to:", ["Capture and share employees' know-how across the organisation", "Process payroll", "Encrypt email", "Print invoices"], 0, "Сохранить и распространить знания сотрудников."],
+ ["How are e-commerce and e-business related?", ["E-business is part of e-commerce", "E-commerce (buying and selling online) is part of e-business", "They are unrelated", "E-business means only online shops"], 1, "E-business — все процессы через сети; e-commerce — только продажи."],
+ ["A supply chain management (SCM) system integrates:", ["Suppliers, manufacturing and distribution", "Only HR records", "Only customer complaints", "Only the CEO's dashboard"], 0, "SCM — цепочка от поставщиков до доставки."],
+ ["A CRM system mainly focuses on:", ["Supplier contracts", "Customer relationships: sales, marketing and service", "Factory machines", "Payroll"], 1, "CRM — всё о клиентах."],
+ ["Which describes the cloud and mobile era of IS architecture?", ["Batch jobs on one central mainframe", "Computing resources rented over the internet and used from any device", "No networks at all", "Punched cards"], 1, "Облако: мощности у провайдера, доступ с любого устройства."]
+]},
+{ w: "W2", name: "Components of IS", q: [
+ ["Converting raw input into useful output is the IS activity of:", ["Input", "Processing", "Output", "Storage"], 1, "Обработка — расчёты, сортировка, сводка."],
+ ["Printing invoices or showing a dashboard is the IS activity of:", ["Output", "Input", "Control", "Processing"], 0, "Выдача результата пользователю — output."],
+ ["Keeping data for future use is the IS activity of:", ["Storage", "Control", "Input", "Output"], 0, "Storage — сохранение."],
+ ["A systems analyst is an example of a(n):", ["End user", "IS specialist", "Data resource", "Network resource"], 1, "Тот, кто строит и поддерживает систему, — IS specialist."],
+ ["A cashier using a POS terminal is a(n):", ["IS specialist", "End user", "Hardware resource", "Software resource"], 1, "Пользуется системой — end user."],
+ ["In O'Brien's model, 'procedures' belong to software resources and are:", ["Operating instructions for the people who use an IS", "Physical devices", "Network cables", "Databases"], 0, "Procedures — инструкции для людей."],
+ ["Network resources include:", ["Communications media and network infrastructure", "Spreadsheets", "Employees", "Paper forms"], 0, "Каналы связи, роутеры, сетевое ПО."],
+ ["Data resources are typically organised as:", ["Databases and knowledge bases", "Keyboards", "Routers", "Employees"], 0, "Данные хранятся в базах данных и базах знаний."],
+ ["Feedback in an information system means:", ["Using output (a report showing falling sales) to adjust the system or decisions", "Typing data in", "Saving a file", "Buying a server"], 0, "Обратная связь: результат используется для корректировки."],
+ ["Which is a hardware resource?", ["A payroll program", "A customer table", "A barcode scanner", "A data-entry procedure"], 2, "Физическое устройство — hardware."],
+ ["A firm installs ERP but keeps old paper approval steps, so benefits never appear. The main issue is that:", ["Processes were not redesigned", "There is too much RAM", "The network is too fast", "The wrong font was used"], 0, "Технологию внедрили, процессы не поменяли."],
+ ["Many IS projects fail even with good technology mainly because:", ["Users are not trained and work processes are not changed", "Servers are always too slow", "Monitors are too small", "Keyboards break"], 0, "Главные риски — люди и процессы."]
+]},
+{ w: "W3", name: "IS for Strategic Advantage", q: [
+ ["Supplier power is HIGH when:", ["There are many alternative suppliers", "Only a few suppliers provide a critical input", "Switching suppliers is free", "There are many small buyers"], 1, "Мало поставщиков критичного ресурса — у них сила."],
+ ["For a taxi company, which is a threat of substitutes?", ["Another taxi company opening", "Metro, buses and e-scooters", "Fuel suppliers raising prices", "Customers demanding discounts"], 1, "Заменители — другой способ удовлетворить ту же потребность."],
+ ["Buyer power is HIGH when:", ["Switching costs are low and many alternatives exist", "The product is unique", "There are few sellers", "Customers are locked in"], 0, "Клиенту легко уйти — у него сила."],
+ ["A Kazakh retailer uses its e-shop to start selling in Uzbekistan and Kyrgyzstan. Strategy:", ["Growth", "Cost leadership", "Alliance", "Differentiation"], 0, "Выход на новые рынки — growth."],
+ ["Which IT investment is MOST likely to give a sustainable advantage?", ["The same off-the-shelf email everyone uses", "A proprietary data platform built over years from unique customer data", "A new office printer", "Standard office Wi-Fi"], 1, "Трудно скопировать — устойчивое преимущество."],
+ ["A delivery-tracking app for customers supports which value chain activity?", ["Outbound logistics", "Inbound logistics", "Human resources", "Procurement"], 0, "Доставка клиенту — outbound."],
+ ["A supplier portal for automatic reordering of raw materials supports:", ["Inbound logistics", "Service", "Marketing and sales", "Outbound logistics"], 0, "Поступление сырья — inbound."],
+ ["In SWOT, the internal factors are:", ["Opportunities and threats", "Strengths and weaknesses", "Threats only", "Opportunities only"], 1, "S и W — внутри компании."],
+ ["A competitor launching a cheaper app is, for us, a(n):", ["Strength", "Weakness", "Opportunity", "Threat"], 3, "Внешний негативный фактор — threat."],
+ ["A W-T strategy is:", ["Defensive: minimise weaknesses and avoid threats", "Aggressive growth into new markets", "Using strengths to seize opportunities", "Using opportunities to fix weaknesses"], 0, "W-T — защитная стратегия."],
+ ["A benefit of outsourcing is:", ["Loss of control", "Access to vendor expertise and often lower cost", "Vendor lock-in", "Risk of data leakage"], 1, "Остальное — минусы."],
+ ["Which uses IT to raise switching costs for business customers?", ["Integrating clients' ERP with your ordering system via API", "Lowering prices by 5%", "Printing brochures", "Hiring more staff"], 0, "Интеграция с системой клиента делает уход дорогим."]
+]},
+{ w: "W4", name: "Hardware: Architecture & Sizing", q: [
+ ["The control unit of a CPU:", ["Fetches and decodes instructions and directs the other parts", "Stores files permanently", "Only performs arithmetic", "Connects to the internet"], 0, "Управляет выполнением команд."],
+ ["'Fetch → decode → execute' describes:", ["The CPU instruction cycle", "A backup method", "A network protocol", "A SQL clause"], 0, "Цикл процессора."],
+ ["The von Neumann bottleneck means that:", ["The CPU waits for data travelling over the shared bus from memory", "There are too many users", "The disk is full", "The internet is slow"], 0, "Процессор быстрее памяти и ждёт данные."],
+ ["Cache memory exists to:", ["Keep frequently used data close to the CPU and reduce waiting", "Back up data", "Encrypt data", "Print faster"], 0, "Кэш сокращает ожидание процессора."],
+ ["CPU clock speed is measured in:", ["GHz", "GB", "Mbps", "TB"], 0, "Гигагерцы — миллиарды тактов в секунду."],
+ ["More CPU cores help most when:", ["Many tasks or threads run in parallel", "The disk is full", "The network is down", "The monitor is small"], 0, "Ядра выполняют задачи параллельно."],
+ ["One byte equals:", ["8 bits", "10 bits", "1024 bits", "4 bits"], 0, "Байт = 8 бит."],
+ ["1 TB is approximately:", ["1,000 GB", "100 GB", "10 GB", "1,000 MB"], 0, "Каждая ступень примерно ×1000 (точнее ×1024)."],
+ ["'Scale out' means:", ["Adding more servers and sharing the load", "Buying one bigger server", "Deleting data", "Turning servers off"], 0, "Горизонтальное масштабирование. Bigger server — scale up."],
+ ["A shop averages 200 requests/s, peaks at 1,000 requests/s on Black Friday and expects 20% growth. Plan capacity for about:", ["200 req/s", "240 req/s", "1,000 req/s", "1,200 req/s"], 3, "Пик × 1,2 = 1 200."],
+ ["A mainframe is typically used for:", ["Massive transaction processing in banks", "A gaming laptop", "A smartwatch", "A single sensor"], 0, "Огромные объёмы транзакций и высокая надёжность."],
+ ["A long disk queue while the CPU is idle is best fixed by:", ["Replacing HDDs with SSDs", "Adding a monitor", "A faster keyboard", "More printers"], 0, "Узкое место — storage I/O."]
+]},
+{ w: "W5", name: "Hardware & Peripherals", q: [
+ ["OCR technology:", ["Converts images of printed text into editable text", "Prints documents", "Stores data in RAM", "Routes network packets"], 0, "Optical Character Recognition — ввод."],
+ ["A fingerprint scanner at the office entrance is a(n):", ["Input device", "Output device", "Storage device", "Communication device"], 0, "Биометрия — ввод."],
+ ["A projector is a(n):", ["Output device", "Input device", "Storage device", "Processing device"], 0, "Показывает результат — output."],
+ ["A router is a(n):", ["Communication device", "Output device", "Input device", "Storage device"], 0, "Передаёт данные между сетями."],
+ ["Magnetic tape provides which kind of access?", ["Sequential", "Direct", "Random", "Cache"], 0, "Читается по порядку — дёшево для архивов."],
+ ["An SSD is faster than an HDD mainly because it:", ["Uses flash memory with no moving parts", "Has bigger platters", "Spins faster", "Uses tape"], 0, "Нет механики — быстрый доступ."],
+ ["Which storage is non-volatile?", ["RAM", "Cache", "SSD", "CPU registers"], 2, "SSD хранит данные без питания."],
+ ["RAID 0 with three 2 TB disks gives usable capacity of:", ["6 TB", "2 TB", "4 TB", "3 TB"], 0, "RAID 0 использует все диски, но без защиты."],
+ ["The minimum number of disks for RAID 5 is:", ["2", "3", "4", "1"], 1, "Нужно минимум 3 диска."],
+ ["The 3-2-1 backup rule means:", ["3 copies, on 2 different media, 1 stored off-site", "3 servers, 2 admins, 1 password", "3 RAID arrays, 2 SSDs, 1 cloud", "Backups every 3 days, 2 weeks, 1 month"], 0, "Правило резервного копирования."],
+ ["A POS terminal at a supermarket checkout is mainly a(n):", ["Input device collecting sales data", "Storage device", "Network router", "Output-only device"], 0, "Собирает данные о продажах — ввод (плюс экран и чек)."],
+ ["A touchscreen is both a(n):", ["Input and output device", "Storage and processing device", "Communication and storage device", "Processing device only"], 0, "Показывает и принимает касания."]
+]},
+{ w: "W6", name: "Computer Software", q: [
+ ["A perpetual license is:", ["A one-time purchase that can be used indefinitely", "A monthly subscription", "Free software with open code", "A 30-day trial"], 0, "Купил один раз — пользуешься бессрочно."],
+ ["Shareware is software that is:", ["Free to try, paid to keep using", "Always open-source", "A perpetual license", "Only SaaS"], 0, "Попробуй бесплатно, потом заплати."],
+ ["Which is utility software?", ["An antivirus or backup tool", "A CRM", "A payroll system", "A game"], 0, "Утилиты обслуживают компьютер."],
+ ["What is the difference between a compiler and an interpreter?", ["A compiler translates the whole program before running; an interpreter translates line by line while running", "They are identical", "An interpreter is always faster", "A compiler is only for SQL"], 0, "Компилятор — заранее целиком, интерпретатор — построчно."],
+ ["An API is:", ["A set of rules that lets one program request services from another", "A virus", "A hardware port", "A spreadsheet"], 0, "Интерфейс для связи программ."],
+ ["COTS software is:", ["Commercial off-the-shelf, ready-made software", "Custom-built software", "Only open-source", "Hardware"], 0, "Готовая коробочная программа."],
+ ["The main drawback of custom-developed software is:", ["Higher cost, longer time and more project risk", "It never fits processes", "It needs no support", "It is always free"], 0, "Точно под процессы, но дорого и рискованно."],
+ ["Which is often a 'hidden' TCO cost?", ["Training and ongoing maintenance", "The company logo", "Unrelated office rent", "Free coffee"], 0, "Обучение и поддержка часто забывают."],
+ ["Low-code platforms allow users to:", ["Build applications with visual tools and little coding", "Replace hardware", "Build networks", "Remove viruses"], 0, "Визуальная разработка."],
+ ["A drawback of open-source software for a business is that it:", ["Needs internal expertise or paid support", "Has high license fees", "Has hidden code", "Cannot be modified"], 0, "Лицензия бесплатна, но нужна своя экспертиза."],
+ ["An advantage of SaaS is:", ["Fast deployment, automatic updates and pay-as-you-go", "Full control of the source code", "No internet required", "No subscription fees"], 0, "Быстро и без своей поддержки."],
+ ["In IaaS, the customer manages:", ["The OS, middleware, applications and data", "Nothing at all", "Only the data", "The physical data centre"], 0, "Провайдер даёт только инфраструктуру."]
+]},
+{ w: "W7", name: "Data Governance & Quality", q: [
+ ["Data governance is:", ["Policies, roles and processes for managing data as an asset", "An antivirus program", "Buying hardware", "A network topology"], 0, "Правила и ответственность за данные."],
+ ["Data cleansing means:", ["Detecting and correcting errors and duplicates", "Deleting all data", "Encrypting data", "Backing up data"], 0, "Очистка данных — стадия correction."],
+ ["Which is an example of a validation rule?", ["A phone number must have 11 digits starting with +7", "Back up every night", "Use SSDs", "Buy a CRM"], 0, "Правило проверки при вводе."],
+ ["Making a field mandatory mainly prevents problems with:", ["Completeness", "Uniqueness", "Timeliness", "Bias"], 0, "Нельзя сохранить без поля."],
+ ["A unique constraint on IIN mainly prevents problems with:", ["Uniqueness (duplicates)", "Timeliness", "Validity of dates", "Bias"], 0, "Дубли не пройдут."],
+ ["Real-time integration of payment data instead of monthly reconciliation improves:", ["Timeliness", "Uniqueness", "Validity", "Completeness"], 0, "Данные становятся свежими."],
+ ["The last stage of the data lifecycle is:", ["Archiving or deleting according to retention rules", "Creation", "Use", "Storage"], 0, "Архив и удаление по правилам хранения."],
+ ["A data owner is usually:", ["A business manager accountable for a data set", "A junior clerk", "An external hacker", "A printer"], 0, "Ответственный руководитель."],
+ ["In the 1-10-100 rule, correcting an error after entry costs about:", ["$10 per record", "$1 per record", "$100 per record", "$1,000 per record"], 0, "Correction — $10."],
+ ["Dates stored as 01/02/2025 in one system and 2025-02-01 in another mainly hurt:", ["Consistency", "Uniqueness", "Timeliness", "Availability"], 0, "Разный вид одного факта в разных системах."],
+ ["'Garbage in, garbage out' means:", ["Poor input data leads to poor outputs and decisions", "Delete all old data", "Recycle old hardware", "Use spam filters"], 0, "Плохие данные — плохие решения."],
+ ["The goal of master data management (MDM) is:", ["One consistent version of master data across all systems", "A faster CPU", "More storage", "An encrypted network"], 0, "Одна версия справочников везде."]
+]},
+{ w: "W8", name: "Responsible Use of AI", q: [
+ ["A key generative-AI risk at work is:", ["Employees pasting confidential data into public chatbots, causing leaks", "Faster typing", "Lower costs", "Better fonts"], 0, "Утечка через промпты."],
+ ["The AI principle of fairness means:", ["Outcomes do not systematically disadvantage particular groups", "The AI is fast", "The AI is cheap", "The AI is large"], 0, "Справедливость к группам."],
+ ["The AI principle of transparency means:", ["People know AI is used and how its decisions are made", "The model is hidden", "The data is encrypted", "The system is offline"], 0, "Открытость использования AI."],
+ ["A 'black box' model is one whose:", ["Reasoning cannot easily be explained", "Hardware is black", "Backups are hidden", "Firewall is off"], 0, "Нельзя объяснить решение."],
+ ["A proxy variable is:", ["A feature that indirectly reveals a protected attribute, such as postal code revealing region", "A server", "A VPN", "A cache"], 0, "Косвенный признак группы."],
+ ["The right response to model drift is to:", ["Monitor performance and retrain on recent data", "Delete the model", "Add RAM", "Ignore it"], 0, "Мониторинг и переобучение."],
+ ["The best way to reduce chatbot hallucinations in public services is to:", ["Ground answers in verified official sources, cite them and escalate to humans", "Simply make the model bigger", "Remove logs", "Disable updates"], 0, "Опора на официальные источники + человек."],
+ ["Giving people the right to appeal an AI decision to a human supports:", ["Accountability and human oversight", "Availability", "Scalability", "Durability"], 0, "Ответственность и контроль человека."],
+ ["A model trained on 90% urban data is unfair to rural applicants. The root cause is:", ["Unrepresentative training data", "Too much RAM", "A slow network", "UI colours"], 0, "Нерепрезентативные данные."],
+ ["How does an expert system differ from machine learning?", ["Expert systems use hand-written rules; ML learns patterns from data", "They are the same", "ML uses only hand-written rules", "Expert systems require GPUs"], 0, "Правила vs обучение на данных."],
+ ["An AI rejects job applicants automatically with no human review. Which principle is missing?", ["Human-in-the-loop", "Least privilege", "RAID", "Normalisation"], 0, "Нет человека в контуре решения."],
+ ["Anonymised data:", ["Cannot be linked back to a person", "Can be re-identified with a key", "Is only encrypted", "Is always illegal"], 0, "В отличие от псевдонимизированных."]
+]},
+{ w: "W9", name: "Databases", q: [
+ ["A DBMS is:", ["Software to create, manage, query and secure databases", "A piece of hardware", "A network", "Only a spreadsheet"], 0, "PostgreSQL, MySQL, Oracle."],
+ ["The relational model stores data in:", ["Tables of rows and columns linked by keys", "Trees only", "Separate files per program", "Images"], 0, "Таблицы, связанные ключами."],
+ ["A composite key is:", ["A primary key made of two or more columns", "A foreign key", "A password", "An index only"], 0, "Например, номер заказа + номер товара."],
+ ["Referential integrity prevents:", ["Orders that reference customer IDs that do not exist", "Duplicate names", "Slow queries", "Backups"], 0, "Нельзя сослаться на несуществующее."],
+ ["An INNER JOIN returns:", ["Only rows that have matches in both tables", "All rows of the left table", "All rows of the right table", "Every combination of rows"], 0, "Только совпадения."],
+ ["Which are aggregate functions?", ["SUM, AVG, COUNT", "SELECT, FROM", "JOIN", "WHERE"], 0, "Считают по группе строк."],
+ ["ORDER BY salary DESC:", ["Sorts results with the highest salary first", "Filters rows", "Groups rows", "Deletes rows"], 0, "DESC — по убыванию."],
+ ["Which clause is evaluated first?", ["FROM", "SELECT", "ORDER BY", "HAVING"], 0, "FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY."],
+ ["SELECT city, AVG(price) FROM listings WHERE rooms = 2 GROUP BY city HAVING AVG(price) > 300000 returns:", ["Cities where the average price of 2-room listings exceeds 300,000", "All listings above 300,000", "All 2-room listings in every city", "Cities with more than 300,000 listings"], 0, "WHERE — строки, HAVING — группы."],
+ ["An update anomaly is when:", ["Changing a customer's address requires editing many rows", "New data cannot be added", "Deleting a row loses other data", "Queries are slow"], 0, "Дубли данных → правка во многих местах."],
+ ["ETL stands for:", ["Extract, Transform, Load", "Edit, Test, Launch", "Encrypt, Transfer, Lock", "Enter, Total, List"], 0, "Загрузка в хранилище."],
+ ["NoSQL databases are best suited for:", ["Huge volumes of flexible or unstructured data", "Only small fixed tables", "Paper forms", "Printing"], 0, "Документы, ключ-значение, графы."]
+]},
+{ w: "W10", name: "Telecommunications & Networks", q: [
+ ["Network bandwidth is measured in:", ["Mbps or Gbps", "GB", "GHz", "TB"], 0, "Биты в секунду."],
+ ["The main advantage of fibre-optic cable is:", ["Very high speed over long distances with no electromagnetic interference", "It is the cheapest", "It is wireless", "It works only over short range"], 0, "Оптоволокно — быстро и далеко."],
+ ["An intranet is:", ["A private network for employees using internet technologies", "The public web", "A partner portal", "A Bluetooth link"], 0, "Только для своих."],
+ ["A MAN typically covers:", ["A city", "A room", "A country", "A desk"], 0, "Metropolitan — город."],
+ ["Which is an example of a PAN?", ["A smartwatch linked to a phone by Bluetooth", "An office LAN", "A city network", "The internet"], 0, "Личные устройства рядом."],
+ ["The OSI reference model has how many layers?", ["7", "4", "5", "3"], 0, "TCP/IP — 4, OSI — 7."],
+ ["A protocol is:", ["A set of rules for communication between devices", "A cable", "A router", "A server"], 0, "Правила обмена данными."],
+ ["In a peer-to-peer network:", ["Devices share resources directly without a central server", "A central server serves all clients", "Only a mainframe is used", "Only the cloud is used"], 0, "Все равны."],
+ ["The main advantage of a mesh topology is:", ["Multiple paths, so high reliability", "It is the cheapest", "It is the simplest", "It uses one cable"], 0, "Обрыв одного пути не ломает сеть."],
+ ["Using n(n − 1), how many connections do 10 users have?", ["90", "100", "45", "20"], 0, "10 × 9 = 90."],
+ ["A switch:", ["Connects devices within a LAN", "Connects different networks", "Encrypts traffic", "Stores files"], 0, "Внутри LAN. Между сетями — router."],
+ ["Which shows networks overcoming geographic barriers?", ["Branches in different cities sharing one inventory system", "A faster CPU", "A bigger disk", "Sending paper mail"], 0, "Сеть убирает расстояние."]
+]},
+{ w: "W11", name: "Security: Risk & Controls", q: [
+ ["In risk terms, an asset is:", ["Something of value to protect, such as customer data", "An attack", "A weakness", "A control"], 0, "Ценность компании."],
+ ["In risk terms, a threat is:", ["A potential cause of harm, such as a hacker or a fire", "An unpatched server", "A firewall", "Customer data"], 0, "Источник вреда."],
+ ["Likelihood = 5, Impact = 4 on the scale Low 1–8, Medium 9–15, High 16–25. Level:", ["High", "Medium", "Low", "Negligible"], 0, "5 × 4 = 20 → High."],
+ ["Likelihood = 3, Impact = 3 on the same scale. Level:", ["Medium", "Low", "High", "Critical"], 0, "9 → Medium."],
+ ["The 'avoid' risk response means:", ["Stopping the risky activity entirely", "Buying insurance", "Adding controls", "Monitoring only"], 0, "Отказ от деятельности."],
+ ["'Accept' is a suitable response when:", ["The risk is low and controls would cost more than the possible loss", "The risk is high", "Always", "Never"], 0, "Мелкий риск, контроль дороже ущерба."],
+ ["Which is a physical control?", ["A locked server room with badge access", "Encryption", "A security policy", "Antivirus software"], 0, "Физическая защита."],
+ ["Which is a technical (logical) control?", ["Encryption and access control lists", "A security guard", "Staff training", "A policy document"], 0, "Технические средства."],
+ ["Which is an administrative control?", ["Security awareness training and written policies", "A firewall", "A door lock", "A camera"], 0, "Правила и обучение."],
+ ["An audit log recording who did what and when is mainly a:", ["Detective control", "Preventive control", "Corrective control", "Deterrent control"], 0, "Помогает обнаружить."],
+ ["How does an IPS differ from an IDS?", ["An IPS detects and also blocks attacks", "An IPS only sends alerts", "An IPS restores backups", "An IPS trains staff"], 0, "IPS — preventive, IDS — detective."],
+ ["Role-based access control (RBAC) grants access based on:", ["The user's job role", "Random selection", "The user's age", "Nothing"], 0, "Права по должности."]
+]},
+{ w: "W12", name: "Threats, Privacy & Ethics", q: [
+ ["Spear phishing is:", ["Phishing targeted at a specific person using personal details", "Mass spam", "A DDoS attack", "A hardware fault"], 0, "Целевой фишинг."],
+ ["A worm is malware that:", ["Replicates itself and spreads over networks without user action", "Needs a host file to run", "Is a fake email", "Is a hardware device"], 0, "Самораспространение."],
+ ["A trojan is malware that:", ["Disguises itself as legitimate software", "Replicates by itself", "Floods servers", "Is just spam"], 0, "Маскируется под полезную программу."],
+ ["Social engineering means:", ["Manipulating people into revealing information or access", "Hacking hardware", "Encrypting data", "Backing up data"], 0, "Атака на человека."],
+ ["The most important defense against ransomware is:", ["Offline backups and timely patching", "A bigger monitor", "Faster Wi-Fi", "More RAM"], 0, "Есть копия — выкуп не нужен."],
+ ["GDPR applies to:", ["Personal data of people in the EU", "Only Kazakh citizens", "Only US citizens", "Only hardware"], 0, "Европейский регламент."],
+ ["A trademark protects:", ["Brand names and logos", "Inventions", "Source code", "Secret recipes"], 0, "Бренд."],
+ ["Copyright protects:", ["Original works such as software code, texts and music", "Inventions", "Logos", "Secret formulas"], 0, "Произведения, включая код."],
+ ["A program a developer wrote before joining a company:", ["Belongs to the developer, who may license it to the company", "Belongs to the employer automatically", "Is public domain", "Belongs to the government"], 0, "Написано до найма — права у автора."],
+ ["The principle of purpose limitation means:", ["Data is used only for the purpose stated when it was collected", "Data may be used for any purpose", "Data may be sold", "Data must be deleted immediately"], 0, "Только для заявленной цели."],
+ ["The ethical principle of proportionality means:", ["The benefits of a technology must outweigh its harms and risks", "Everyone is paid equally", "Systems must be fast", "All data is encrypted"], 0, "Польза больше вреда."],
+ ["The digital divide is:", ["The gap between those who have and do not have access to technology", "A network split", "A VLAN", "A disk partition"], 0, "Цифровое неравенство."]
+]},
+{ w: "W13", name: "Emerging Technologies", q: [
+ ["The Internet of Things (IoT) is:", ["A network of physical devices with sensors that collect and exchange data", "A social network", "A database", "A spreadsheet"], 0, "Устройства с датчиками в сети."],
+ ["Which belongs to the IoT connectivity layer?", ["LoRa or 4G sending sensor readings", "A soil sensor", "A dashboard", "An irrigation valve"], 0, "Передача данных."],
+ ["Which belongs to the IoT action layer?", ["Automatically opening an irrigation valve", "A temperature sensor", "A cloud database", "A 4G modem"], 0, "Реакция на данные."],
+ ["A blockchain is a distributed ledger, meaning that:", ["Copies of the ledger are held by many participants", "There is one central database", "It is a spreadsheet", "It is kept on paper"], 0, "Распределённый журнал."],
+ ["The main benefit of blockchain immutability is:", ["Records cannot be secretly altered, giving trust and an audit trail", "Records are easy to edit", "It is always faster", "Storage is cheaper"], 0, "Доверие и история."],
+ ["The blockchain 'oracle problem' is that:", ["The blockchain cannot verify whether real-world data entered into it is true", "It is too slow", "It is too expensive", "It has no users"], 0, "Garbage in, garbage out."],
+ ["Which is a public blockchain?", ["Bitcoin", "A hospital's internal database", "A bank's core system", "An intranet"], 0, "Открыт всем."],
+ ["The 3Vs of big data are:", ["Volume, velocity, variety", "Value, vision, victory", "Virus, VPN, VLAN", "Vector, voice, video"], 0, "Объём, скорость, разнообразие."],
+ ["RPA (robotic process automation) is:", ["Software bots that repeat rule-based manual tasks in systems", "Physical factory robots", "A blockchain", "IoT sensors"], 0, "Программные роботы."],
+ ["A digital twin is:", ["A virtual model of a real object used for simulation", "A backup copy", "A twin server", "A clone of a user"], 0, "Цифровая копия объекта."],
+ ["Supervised learning requires:", ["Labelled data with correct answers", "No data", "Only rewards", "Only hand-written rules"], 0, "Нужны правильные ответы."],
+ ["Detecting fraud by finding unusual transactions without labels is:", ["Unsupervised learning (anomaly detection)", "Supervised learning", "Reinforcement learning", "An expert system"], 0, "Без меток — unsupervised."]
+]},
+{ w: "W14", name: "Business/IT Strategy", q: [
+ ["The Strategy Execution perspective of SAM follows which chain?", ["Business strategy → organisational infrastructure → IT infrastructure", "IT strategy → business strategy → organisation", "Business strategy → IT strategy → IT infrastructure", "IT strategy → IT infrastructure → organisation"], 0, "Бизнес решил, организация перестраивается, IT обслуживает."],
+ ["The Service Level perspective of SAM follows which chain?", ["IT strategy → IT infrastructure → organisational infrastructure", "Business strategy → organisation → IT infrastructure", "Business strategy → IT strategy → IT infrastructure", "IT strategy → business strategy → organisation"], 0, "IT улучшает свои сервисы для пользователей."],
+ ["Investment 6M KZT saves 2M KZT per year. Payback period:", ["3 years", "2 years", "6 years", "12 years"], 0, "6 / 2 = 3 года."],
+ ["Investment 5M KZT, total benefit 7M KZT. ROI =", ["40%", "140%", "20%", "71%"], 0, "(7 − 5) / 5 = 40%."],
+ ["In the McFarlan grid, the Strategic quadrant means:", ["High current and high future impact of IT", "Low current and low future impact", "High current, low future impact", "Low current, high future impact"], 0, "IT критична сейчас и в будущем."],
+ ["In the McFarlan Support quadrant, IT management should focus on:", ["Controlling cost and avoiding over-investment", "Heavy investment", "CEO-led innovation", "Radical transformation"], 0, "IT второстепенна — не переплачивать."],
+ ["The 'hard' elements of McKinsey 7S are:", ["Strategy, structure, systems", "Skills, style, staff", "Shared values only", "Style, systems, staff"], 0, "Остальные четыре — soft."],
+ ["At the centre of the McKinsey 7S model is:", ["Shared values", "Strategy", "Systems", "Staff"], 0, "Общие ценности связывают все элементы."],
+ ["COBIT is:", ["A framework for IT governance and control", "A programming language", "A network protocol", "A database"], 0, "Управление и контроль IT."],
+ ["ITIL is:", ["A framework for IT service management", "An encryption standard", "A SQL dialect", "A type of hardware"], 0, "Управление IT-сервисами."],
+ ["A pilot conversion means:", ["The new system is first introduced in one branch or department", "Everything switches at once", "Old and new run in parallel", "Modules are added one by one"], 0, "Сначала в одном месте."],
+ ["An executive sponsor is:", ["A senior leader who backs the project and drives change", "A developer", "A vendor", "An auditor"], 0, "Поддержка руководства — ключ к внедрению."]
+]}
+];
+
 </script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const L="abcd";
-// варианты: по k вопросов каждой темы
-const VARS=[0,1,2,3,4].map(v=>{
-  const qs=[];
-  TOPICS.forEach((t,ti)=>{for(let j=0;j<t.k;j++){const i=v*t.k+j;const q=t.q[i];qs.push({id:ti+"-"+i,w:t.w,text:q[0],opts:q[1],ans:q[2],ex:q[3]})}});
-  return {qs,open:OPEN[v]};
-});
+// банк
+const Q={};
+const VARS=[0,1,2,3,4].map(v=>{const ids=[];TOPICS.forEach((t,ti)=>{for(let j=0;j<t.k;j++){const i=v*t.k+j,q=t.q[i],id="V"+ti+"-"+i;Q[id]={id,w:t.w,text:q[0],opts:q[1],ans:q[2],ex:q[3]};ids.push(id)}});return{ids,open:OPEN[v]}});
+const TOP=TOPIC12.map((t,ti)=>({w:t.w,name:t.name,ids:t.q.map((q,i)=>{const id="T"+ti+"-"+i;Q[id]={id,w:t.w,text:q[0],opts:q[1],ans:q[2],ex:q[3]};return id})}));
+const ALL=Object.keys(Q);
 function rng(seed){let s=0;for(const c of seed)s=(s*31+c.charCodeAt(0))>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
-function order(id){const r=rng("bis135"+id);r();r();const o=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
-const KEY="bis-trainer-v1";
-let S={v:0,mode:"train",a:{},b:{},open:{},pts:{},done:{},end:{},only:false};
+function order(id){const r=rng((id[0]==="T"?"t135":"bis135")+id);r();r();const o=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+// состояние
+const KEY="bis-trainer-v2";
+let S={tab:"var",v:0,t:null,mode:"train",sets:{},b:{},open:{},pts:{},wrong:{},mix:null,err:null,only:false};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)S=Object.assign(S,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let timerId=null;
+if(!S.mix)S.mix=shuffle(ALL).slice(0,30);
 
-function key(i){return S.v+":"+i}
-function finished(){return !!S.done[S.v]}
-function reveal(){return S.mode==="train"||finished()}
+function curKey(){return S.tab==="var"?"v"+S.v:S.tab==="top"?(S.t==null?null:"t"+S.t):S.tab}
+function st(k){return S.sets[k]||(S.sets[k]={a:{},done:false,end:0,ord:null})}
+function setInfo(k){
+  if(k[0]==="v"){const V=VARS[+k.slice(1)];return{title:"Вариант "+(+k.slice(1)+1),ids:V.ids,open:V.open,timer:true,exam:true}}
+  if(k[0]==="t"){const T=TOP[+k.slice(1)];return{title:T.w+" · "+T.name,ids:T.ids,exam:true}}
+  if(k==="mix")return{title:"Микс: 30 случайных вопросов",ids:S.mix,exam:true};
+  return{title:"Работа над ошибками",ids:(S.err||[]).filter(id=>Q[id]),exam:false};
+}
+function ids(k){const s=st(k),inf=setInfo(k);return s.ord&&s.ord.length===inf.ids.length?s.ord:inf.ids}
+function modeOf(k){return setInfo(k).exam?S.mode:"train"}
+function finished(k){return !!st(k).done}
+function reveal(k){return modeOf(k)==="train"||finished(k)}
+function wrongCount(){return Object.keys(S.wrong).length}
 
-function renderVars(){
-  $("vars").innerHTML=VARS.map((_,i)=>`<button aria-pressed="${i===S.v}" aria-label="Вариант ${i+1}">${i+1}</button>`).join("");
-  [...$("vars").children].forEach((b,i)=>b.onclick=()=>{S.v=i;save();render()});
-  $("mTrain").setAttribute("aria-pressed",S.mode==="train");$("mExam").setAttribute("aria-pressed",S.mode==="exam");
+// верхняя панель
+function renderTabs(){
+  [...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.tab===S.tab));
+  const n=wrongCount();$("errCnt").textContent=n||"";$("errCnt").hidden=!n;
 }
-function renderA(){
-  const V=VARS[S.v];
-  $("leadA").textContent=S.mode==="train"?"Режим тренировки: после выбора сразу видно, верно ли, и объяснение.":(finished()?"Экзамен завершён: ниже правильные ответы и объяснения.":"Режим экзамена: ответы проверятся, когда нажмёшь «Завершить экзамен» внизу.");
-  $("qa").innerHTML=V.qs.map((q,i)=>{
-    const sel=S.a[key(i)];const ord=order(q.id);const rv=reveal()&&sel!==undefined;
-    const wrong=rv&&sel!==q.ans;
-    const hide=S.only&&finished()&&!(sel===undefined||sel!==q.ans);
-    return `<div class="q${hide?" hide":""}" id="q${i}"><div class="qh"><span class="qn">${i+1}.</span><p class="qt">${esc(q.text)}</p><span class="wk">${q.w}</span></div><div class="opts">${ord.map((o,k)=>{
-      let c="opt";if(sel===o)c+=" sel";if(rv&&o===q.ans)c+=" ok";if(rv&&sel===o&&o!==q.ans)c+=" no";
-      return `<button class="${c}" data-i="${i}" data-o="${o}" ${rv?"disabled":""}><span class="l">${L[k]}</span><span>${esc(q.opts[o])}</span></button>`}).join("")}</div>${rv?`<p class="ex${wrong?" bad":""}"><b>${wrong?"Неверно.":"Верно."}</b> ${esc(q.ex)}</p>`:""}</div>`;
-  }).join("");
-  $("qa").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(b.disabled)return;S.a[key(+b.dataset.i)]=+b.dataset.o;save();renderA();renderStat();if(S.mode==="train"){const el=$("q"+b.dataset.i);el&&el.scrollIntoView({block:"nearest"})}});
+function renderBar(){
+  const k=curKey();let h="";
+  if(S.tab==="var")h+=`<div class="seg" role="group" aria-label="Вариант">${VARS.map((_,i)=>`<button data-v="${i}" aria-pressed="${i===S.v}" aria-label="Вариант ${i+1}">${i+1}</button>`).join("")}</div>`;
+  if(S.tab==="top"&&k)h+=`<button class="tool" id="toGrid">← Все темы</button>`;
+  if(k&&setInfo(k).exam)h+=`<div class="mode" role="group" aria-label="Режим"><button id="mTrain" aria-pressed="${S.mode==="train"}">Тренировка</button><button id="mExam" aria-pressed="${S.mode==="exam"}">Экзамен${S.tab==="var"?" 2 ч":""}</button></div>`;
+  if(k&&k!=="err")h+=`<button class="tool" id="shuf">${st(k).ord?"По порядку":"Перемешать"}</button>`;
+  if(k==="mix")h+=`<button class="tool" id="newMix">Новый микс</button>`;
+  if(k==="err")h+=`<button class="tool" id="refErr">Обновить список</button>`;
+  if(k){const n=ids(k).length;h+=`<div class="stat"><span>Отвечено <b id="sAns">0</b>/${n}</span><span id="sScoreW">Верно <b id="sScore">0</b></span><span class="timer" id="timerW" hidden>⏱ <b id="timer"></b></span></div>`}
+  else h+=`<div class="stat"><span>Тем пройдено <b>${TOP.filter((_,i)=>topicStat(i).n===12).length}</b>/14</span></div>`;
+  $("barRow").innerHTML=h;
+  $("barRow").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{S.v=+b.dataset.v;S.only=false;save();render()});
+  if($("toGrid"))$("toGrid").onclick=()=>{S.t=null;save();render()};
+  if($("mTrain"))$("mTrain").onclick=()=>{S.mode="train";save();render()};
+  if($("mExam"))$("mExam").onclick=()=>{S.mode="exam";save();render()};
+  if($("shuf"))$("shuf").onclick=()=>{const s=st(k);s.ord=s.ord?null:shuffle(setInfo(k).ids);save();render()};
+  if($("newMix"))$("newMix").onclick=()=>{S.mix=shuffle(ALL).slice(0,30);delete S.sets.mix;save();render()};
+  if($("refErr"))$("refErr").onclick=()=>{S.err=Object.keys(S.wrong);delete S.sets.err;save();render()};
 }
-function renderB(){
-  const V=VARS[S.v];
-  $("qb").innerHTML=V.open.map((o,i)=>{const k=key(i),shown=S.open[k],p=S.pts[k];return `<div class="q ob"><div class="qh"><span class="qn">B${i+1}.</span><p class="qt">${esc(o[0])}</p><span class="wk">2 балла</span></div>
-  <textarea id="ta${S.v}_${i}" data-i="${i}" placeholder="Твой ответ">${esc(S.b[k]||"")}</textarea>
+function topicStat(i){const s=S.sets["t"+i];let n=0,ok=0;if(s)TOP[i].ids.forEach(id=>{const a=s.a[id];if(a!==undefined){n++;if(a===Q[id].ans)ok++}});return{n,ok}}
+
+// сетка тем
+function renderGrid(){
+  $("main").innerHTML=`<h2 class="part">По темам силлабуса</h2><p class="lead">14 тем, в каждой 12 новых вопросов, которых нет в вариантах. Зелёная полоса — верные ответы, красная — ошибки.</p><div class="grid">${TOP.map((t,i)=>{const{n,ok}=topicStat(i);return `<button class="card${n===12?" done":""}" data-t="${i}"><span class="w">${t.w}</span><b>${esc(t.name)}</b><span class="pb"><i style="width:${ok/12*100}%;background:var(--g)"></i><i style="width:${(n-ok)/12*100}%;background:var(--r)"></i></span><small>${n?`${ok} верно из ${n} · `:""}12 вопросов</small></button>`}).join("")}</div>`;
+  $("main").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{S.t=+b.dataset.t;S.only=false;save();render();window.scrollTo({top:0})});
+  $("prog").style.width="0";
+}
+
+// вопросы
+function renderSet(){
+  const k=curKey(),inf=setInfo(k),s=st(k),list=ids(k),rv=reveal(k);
+  if(k==="err"&&!list.length){$("main").innerHTML=`<h2 class="part">Работа над ошибками</h2><div class="empty">${wrongCount()?"Нажми «Обновить список», чтобы собрать новые ошибки.":"Ошибок пока нет. Здесь появятся вопросы, на которые ты ответил неверно в любом режиме. Если ответишь на них правильно, они отсюда исчезнут."}</div>`;return}
+  const lead=k==="err"?"Здесь собраны вопросы, на которые ты ответил неверно. Правильный ответ убирает вопрос из списка ошибок.":modeOf(k)==="train"?"Тренировка: ответ и объяснение видны сразу.":finished(k)?"Экзамен завершён: ниже правильные ответы и объяснения.":"Экзамен: ответы проверятся после кнопки «Завершить» внизу.";
+  let h=`<h2 class="part">${esc(inf.title)}${inf.open?" · Part A":""}</h2><p class="lead">${lead}</p><p class="kbd">Клавиши: <kbd>1</kbd>–<kbd>4</kbd> или <kbd>a</kbd>–<kbd>d</kbd> отвечают на текущий вопрос (с жёлтой рамкой).</p><div id="qa">`;
+  let cur=-1;
+  list.forEach((id,i)=>{
+    const q=Q[id],sel=s.a[id],ord=order(id),show=rv&&sel!==undefined,wrong=show&&sel!==q.ans;
+    if(cur<0&&sel===undefined)cur=i;
+    const hide=S.only&&rv&&sel!==undefined&&sel===q.ans;
+    if(hide)return;
+    h+=`<div class="q${i===cur?" cur":""}" id="q${i}"><div class="qh"><span class="qn">${i+1}.</span><p class="qt">${esc(q.text)}</p><span class="wk">${q.w}</span></div><div class="opts">${ord.map((o,j)=>{let c="opt";if(sel===o)c+=" sel";if(show&&o===q.ans)c+=" ok";if(show&&sel===o&&o!==q.ans)c+=" no";return `<button class="${c}" data-id="${id}" data-o="${o}" ${show?"disabled":""}><span class="l">${L[j]}</span><span>${esc(q.opts[o])}</span></button>`}).join("")}</div>${show?`<p class="ex${wrong?" bad":""}"><b>${wrong?"Неверно.":"Верно."}</b> ${esc(q.ex)}</p>`:""}</div>`;
+  });
+  h+=`</div>`;
+  if(inf.open)h+=`<h2 class="part">Part B · 5 открытых вопросов</h2><p class="lead">Напиши ответ, открой эталон и оцени себя: 0, 1 или 2 балла. Схема: термин → факт из кейса → последствие → решение; в расчётах формула → подстановка → вывод.</p><div id="qb"></div>`;
+  h+=`<div id="sum"></div>`;
+  $("main").innerHTML=h;
+  $("main").querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b.dataset.id,+b.dataset.o));
+  if(inf.open)renderB(k,inf.open);
+  renderStat();renderSum();
+}
+function answer(id,o){
+  const k=curKey(),s=st(k);if(reveal(k)&&s.a[id]!==undefined)return;
+  s.a[id]=o;
+  if(reveal(k)){if(o!==Q[id].ans)S.wrong[id]=1;else if(k==="err")delete S.wrong[id]}
+  save();
+  const y=window.scrollY;renderSet();renderTabs();window.scrollTo({top:y});
+  const list=ids(k),i=list.indexOf(id),el=$("q"+i);
+  if(el&&modeOf(k)==="train")el.scrollIntoView({block:"nearest"});
+  else{const nx=$("main").querySelector(".q.cur");nx&&nx.scrollIntoView({block:"center",behavior:"smooth"})}
+}
+function renderB(k,open){
+  $("qb").innerHTML=open.map((o,i)=>{const kk=k+":"+i,shown=S.open[kk],p=S.pts[kk];return `<div class="q ob"><div class="qh"><span class="qn">B${i+1}.</span><p class="qt">${esc(o[0])}</p><span class="wk">2 балла</span></div>
+  <textarea id="ta_${k}_${i}" data-i="${i}" placeholder="Твой ответ" aria-label="Ответ на B${i+1}">${esc(S.b[kk]||"")}</textarea>
   <div class="row"><button class="btn${shown?"":" y"}" data-show="${i}">${shown?"Скрыть эталон":"Показать эталон"}</button>
-  <div class="pts" aria-label="Самооценка">Мой балл ${[0,1,2].map(n=>`<button data-p="${i}" data-n="${n}" aria-pressed="${p===n}">${n}</button>`).join("")}</div></div>
+  <div class="pts">Мой балл ${[0,1,2].map(n=>`<button data-p="${i}" data-n="${n}" aria-pressed="${p===n}" aria-label="${n} балла">${n}</button>`).join("")}</div></div>
   ${shown?`<div class="model">${esc(o[1])}</div>`:""}</div>`}).join("");
-  $("qb").querySelectorAll("textarea").forEach(t=>t.oninput=()=>{S.b[key(+t.dataset.i)]=t.value;save()});
-  $("qb").querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{const k=key(+b.dataset.show);S.open[k]=!S.open[k];save();renderB()});
-  $("qb").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.pts[key(+b.dataset.p)]=+b.dataset.n;save();renderB();renderSum()});
+  $("qb").querySelectorAll("textarea").forEach(t=>t.oninput=()=>{S.b[k+":"+t.dataset.i]=t.value;save()});
+  $("qb").querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{const kk=k+":"+b.dataset.show;S.open[kk]=!S.open[kk];save();renderB(k,open)});
+  $("qb").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.pts[k+":"+b.dataset.p]=+b.dataset.n;save();renderB(k,open);renderSum()});
 }
-function scoreA(){const V=VARS[S.v];let ok=0,n=0;const wk={};V.qs.forEach((q,i)=>{const s=S.a[key(i)];wk[q.w]=wk[q.w]||[0,0];wk[q.w][1]++;if(s!==undefined){n++;if(s===q.ans){ok++;wk[q.w][0]++}}});return{ok,n,wk}}
-function scoreB(){let s=0,n=0;for(let i=0;i<5;i++){const p=S.pts[key(i)];if(p!==undefined){s+=p;n++}}return{s,n}}
+function scoreA(k){const s=st(k);let ok=0,n=0;const wk={};ids(k).forEach(id=>{const q=Q[id],a=s.a[id];wk[q.w]=wk[q.w]||[0,0];wk[q.w][1]++;if(a!==undefined){n++;if(a===q.ans){ok++;wk[q.w][0]++}}});return{ok,n,wk}}
+function scoreB(k){let s=0,n=0;for(let i=0;i<5;i++){const p=S.pts[k+":"+i];if(p!==undefined){s+=p;n++}}return{s,n}}
 function renderStat(){
-  const {ok,n}=scoreA();$("sAns").textContent=n;$("sScore").textContent=ok;
-  $("sScoreW").hidden=!reveal();$("prog").style.width=(n/30*100)+"%";renderSum();
+  const k=curKey();if(!k||!$("sAns"))return;const{ok,n}=scoreA(k),tot=ids(k).length;
+  $("sAns").textContent=n;$("sScore").textContent=ok;$("sScoreW").hidden=!reveal(k);$("prog").style.width=(tot?n/tot*100:0)+"%";
 }
 function renderSum(){
-  const {ok,n,wk}=scoreA(),b=scoreB();
-  if(S.mode==="exam"&&!finished()){
-    $("sum").innerHTML=`<div class="summary"><h3>Готов сдать?</h3><p>Отвечено ${n} из 30. Неотвеченные вопросы считаются неверными.</p><div class="row"><button class="btn y" id="finish">Завершить экзамен</button><button class="btn" id="reset">Начать вариант заново</button></div></div>`;
-    $("finish").onclick=()=>{S.done[S.v]=true;stopTimer();save();render();$("sum").scrollIntoView({behavior:"smooth"})};
-    $("reset").onclick=resetVar;return;
+  const k=curKey(),inf=setInfo(k),tot=ids(k).length;if(!$("sum"))return;
+  const{ok,n,wk}=scoreA(k);
+  if(modeOf(k)==="exam"&&!finished(k)){
+    $("sum").innerHTML=`<div class="summary"><h3>Готов сдать?</h3><p>Отвечено ${n} из ${tot}. Неотвеченные вопросы считаются неверными.</p><div class="row"><button class="btn y" id="finish">Завершить</button><button class="btn" id="reset">Начать заново</button></div></div>`;
+    $("finish").onclick=()=>finish(k);$("reset").onclick=()=>resetSet(k);return;
   }
-  const total=ok+b.s;const weak=Object.entries(wk);
-  $("sum").innerHTML=`<div class="summary"><h3>Итог варианта ${S.v+1}</h3><div class="big">${total} / 40</div>
-  <p>Part A: ${ok} из 30${n<30?` (отвечено ${n})`:""}. Part B: ${b.s} из 10 по самооценке${b.n<5?` (оценено ${b.n} из 5)`:""}.</p>
-  <p>${total<=9.4?"Внимание: 9,4 и меньше на файнале — это F. Повтори слабые недели ниже.":total>=32?"Отличный результат. Попробуй другой вариант в режиме экзамена.":"Посмотри недели, отмеченные красным, и повтори их по конспекту."}</p>
-  <div class="weeks">${weak.map(([w,[a,t]])=>`<div class="${a/t<.6&&n?"lo":""}"><b>${w}</b>${a} из ${t}</div>`).join("")}</div>
-  <div class="row">${finished()?`<button class="btn${S.only?" y":""}" id="only">${S.only?"Показать все вопросы":"Показать только ошибки"}</button>`:""}<button class="btn" id="reset">Начать вариант заново</button></div></div>`;
-  $("reset").onclick=resetVar;
-  if($("only"))$("only").onclick=()=>{S.only=!S.only;save();renderA();renderSum()};
+  const b=inf.open?scoreB(k):null;const total=ok+(b?b.s:0),max=tot+(b?10:0);
+  const pct=max?total/max:0;
+  const msg=inf.open&&total<=9.4?"Внимание: 9,4 и меньше на файнале — это F. Повтори слабые недели ниже.":pct>=.8?"Отличный результат.":pct>=.6?"Неплохо. Посмотри недели, отмеченные красным.":"Повтори эту тему по конспекту или мультику и попробуй ещё раз.";
+  const weeks=Object.entries(wk);
+  $("sum").innerHTML=`<div class="summary"><h3>Итог</h3><div class="big">${total} / ${max}</div>
+  <p>${inf.open?`Part A: ${ok} из 30. Part B: ${b.s} из 10 по самооценке${b.n<5?` (оценено ${b.n} из 5)`:""}.`:`Верно ${ok} из ${tot}${n<tot?`, отвечено ${n}`:""}.`}</p><p>${msg}</p>
+  ${weeks.length>1?`<div class="weeks">${weeks.map(([w,[a,t]])=>`<div class="${n&&a/t<.6?"lo":""}"><b>${w}</b>${a} из ${t}</div>`).join("")}</div>`:""}
+  <div class="row">${reveal(k)&&n?`<button class="btn${S.only?" y":""}" id="only">${S.only?"Показать все вопросы":"Только ошибки"}</button>`:""}${wrongCount()&&k!=="err"?`<button class="btn" id="goErr">Работа над ошибками (${wrongCount()})</button>`:""}<button class="btn" id="reset">Начать заново</button></div></div>`;
+  $("reset").onclick=()=>resetSet(k);
+  if($("only"))$("only").onclick=()=>{S.only=!S.only;save();renderSet()};
+  if($("goErr"))$("goErr").onclick=()=>{S.tab="err";S.err=Object.keys(S.wrong);delete S.sets.err;S.only=false;save();render();window.scrollTo({top:0})};
 }
-function resetVar(){
-  for(const o of [S.a,S.b,S.open,S.pts])for(const k of Object.keys(o))if(k.startsWith(S.v+":"))delete o[k];
-  delete S.done[S.v];delete S.end[S.v];S.only=false;save();render();window.scrollTo({top:0,behavior:"smooth"});
+function finish(k){const s=st(k);s.done=true;ids(k).forEach(id=>{const a=s.a[id];if(a!==undefined&&a!==Q[id].ans)S.wrong[id]=1});stopTimer();save();render();$("sum")&&$("sum").scrollIntoView({behavior:"smooth"})}
+function resetSet(k){
+  delete S.sets[k];for(const o of [S.b,S.open,S.pts])for(const x of Object.keys(o))if(x.startsWith(k+":"))delete o[x];
+  S.only=false;save();render();window.scrollTo({top:0,behavior:"smooth"});
 }
 function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
 function tick(){
-  const left=Math.max(0,(S.end[S.v]||0)-Date.now());const s=Math.floor(left/1000);
-  $("timer").textContent=Math.floor(s/3600)+":"+String(Math.floor(s/60)%60).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
-  if(left<=0&&!finished()){S.done[S.v]=true;stopTimer();save();render()}
+  const k=curKey(),s=st(k);const left=Math.max(0,(s.end||0)-Date.now()),sec=Math.floor(left/1000);
+  if($("timer"))$("timer").textContent=Math.floor(sec/3600)+":"+String(Math.floor(sec/60)%60).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+  if(left<=0&&!finished(k))finish(k);
 }
 function setupTimer(){
-  stopTimer();const on=S.mode==="exam"&&!finished();$("timerW").hidden=!on;
-  if(on){if(!S.end[S.v]){S.end[S.v]=Date.now()+2*3600*1000;save()}tick();timerId=setInterval(tick,1000)}
+  stopTimer();const k=curKey();if(!k||!$("timerW"))return;
+  const on=setInfo(k).timer&&modeOf(k)==="exam"&&!finished(k);$("timerW").hidden=!on;
+  if(on){const s=st(k);if(!s.end){s.end=Date.now()+2*3600*1000;save()}tick();timerId=setInterval(tick,1000)}
 }
-function render(){renderVars();renderA();renderB();renderStat();setupTimer()}
-$("mTrain").onclick=()=>{S.mode="train";save();render()};
-$("mExam").onclick=()=>{S.mode="exam";save();render()};
-try{const hot=window.claude&&window.claude.hot;if(hot){hot.snapshot&&hot.snapshot(()=>S);hot.ready&&hot.ready(d=>{if(d&&typeof d.v==='number'){S=Object.assign(S,d);render()}})}}catch(e){}
+function render(){
+  renderTabs();renderBar();
+  if(S.tab==="err"&&S.err==null)S.err=Object.keys(S.wrong);
+  if(S.tab==="top"&&S.t==null)renderGrid();else renderSet();
+  setupTimer();
+}
+$("tabs").querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;S.only=false;if(S.tab==="err"){S.err=Object.keys(S.wrong);delete S.sets.err}save();render();window.scrollTo({top:0})});
+document.addEventListener("keydown",e=>{
+  if(e.target.closest("textarea,input")||e.ctrlKey||e.metaKey||e.altKey)return;
+  const m={"1":0,"2":1,"3":2,"4":3,"a":0,"b":1,"c":2,"d":3}[e.key.toLowerCase()];if(m===undefined)return;
+  const cur=$("main").querySelector(".q.cur");if(!cur)return;const btn=cur.querySelectorAll(".opt")[m];if(btn&&!btn.disabled){e.preventDefault();btn.click()}
+});
+try{const hot=window.claude&&window.claude.hot;if(hot){hot.snapshot&&hot.snapshot(()=>S);hot.ready&&hot.ready(d=>{if(d&&d.sets){S=Object.assign(S,d);render()}})}}catch(e){}
 render();
 }
 </script>

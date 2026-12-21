@@ -4,7 +4,7 @@
 
 Смотреть: https://almasiks.github.io/bis_final/ (интерактивный плеер)
 Видео со скачиванием: https://almasiks.github.io/bis_final/videos.html
-Тренажёр (5 вариантов × 30 тестов + 5 открытых): https://almasiks.github.io/bis_final/trainer.html
+Тренажёр (5 вариантов × 30 тестов + 5 открытых, 14 тем × 12, ошибки, микс): https://almasiks.github.io/bis_final/trainer.html
 
 ## Что внутри
 
