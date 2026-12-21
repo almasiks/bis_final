@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIS тренажёр к файналу</title>
+<meta name="claude:search" content="Practice test trainer for a Basics of Information Systems final exam: five variants with 30 multiple-choice questions and 5 open questions each, covering all 15 weeks. Students answer, see instant feedback or take a timed exam mode, then reveal model answers and score themselves out of 40. Dark navy quiz app with yellow accents.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--bg2:#121d47;--bg3:#1a2759;--ink:#eef1ff;--mut:#a9b3dd;--y:#f7e463;--t:#4fc1c6;--r:#ff7a66;--g:#7be0a4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,system-ui,sans-serif;font-weight:800;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+a{color:var(--t)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:28px 0 18px}
+header h1{font-size:clamp(32px,5vw,50px)}
+header p{margin:8px 0 0;color:var(--mut);max-width:68ch}
+header nav{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+header nav a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;background:#ffffff12;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid #ffffff1a;padding:10px 0}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.vars{display:flex;gap:6px}
+.vars button{min-width:44px;height:44px;border-radius:12px;background:#ffffff14;font-weight:800;font-family:Manrope,system-ui,sans-serif}
+.vars button[aria-pressed=true]{background:var(--y);color:#0b1433}
+.mode{display:flex;background:#ffffff14;border-radius:12px;padding:3px}
+.mode button{height:38px;padding:0 12px;border-radius:9px;background:none;font-weight:700;font-size:14px}
+.mode button[aria-pressed=true]{background:var(--t);color:#0b1433}
+.stat{margin-left:auto;display:flex;gap:14px;align-items:center;font-variant-numeric:tabular-nums;font-size:14px;color:var(--mut)}
+.stat b{color:var(--ink);font-size:18px}
+.timer b{color:var(--y)}
+.prog{height:6px;background:#ffffff14;border-radius:3px;margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--y);width:0;transition:width .3s}
+</style>
+<header class="wrap">
+  <h1>BIS: тренажёр к файналу</h1>
+  <p>5 вариантов в формате SAMPLE: 30 тестовых вопросов по 1 баллу и 5 открытых по 2 балла, всего 40. Вопросы по всем 15 неделям курса. Варианты ответов перемешаны, буква правильного ответа ничего не подсказывает.</p>
+  <nav><a href="./">Мультики</a><a href="videos.html">Видео</a></nav>
+</header>
+<div class="bar">
+  <div class="wrap">
+    <div class="vars" id="vars" role="group" aria-label="Вариант"></div>
+    <div class="mode" role="group" aria-label="Режим">
+      <button id="mTrain" aria-pressed="true">Тренировка</button>
+      <button id="mExam" aria-pressed="false">Экзамен 2 ч</button>
+    </div>
+    <div class="stat"><span>Отвечено <b id="sAns">0</b>/30</span><span id="sScoreW">Верно <b id="sScore">0</b></span><span class="timer" id="timerW" hidden>⏱ <b id="timer">2:00:00</b></span></div>
+  </div>
+  <div class="wrap"><div class="prog"><i id="prog"></i></div></div>
+</div>
+
+<style>
+main{padding:20px 0 60px}
+h2.part{font-size:28px;margin:26px 0 6px}
+.lead{color:var(--mut);margin:0 0 16px}
+.q{background:var(--bg2);border-radius:16px;padding:16px 18px;margin:12px 0}
+.qh{display:flex;gap:10px;align-items:baseline}
+.qn{font:800 15px Manrope,system-ui,sans-serif;color:var(--y);flex:none}
+.wk{flex:none;margin-left:auto;font-size:12px;color:var(--mut);background:#ffffff10;border-radius:6px;padding:2px 8px}
+.qt{margin:0;font-weight:500}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--bg3);border-radius:12px;padding:10px 12px;min-height:44px;border:2px solid transparent;transition:border-color .15s,background .15s}
+.opt:hover:not([disabled]){border-color:#ffffff30}
+.opt .l{flex:none;width:24px;height:24px;border-radius:7px;background:#ffffff18;display:grid;place-items:center;font-weight:800;font-size:13px}
+.opt.sel{border-color:var(--y)}
+.opt.ok{border-color:var(--g);background:#7be0a422}
+.opt.no{border-color:var(--r);background:#ff7a6622}
+.opt[disabled]{cursor:default}
+.ex{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#ffffff0c;font-size:15px}
+.ex b{color:var(--g)}.ex.bad b{color:var(--r)}
+.q.hide{display:none}
+</style>
+<main class="wrap" id="main">
+  <h2 class="part">Part A · 30 тестовых вопросов</h2>
+  <p class="lead" id="leadA"></p>
+  <div id="qa"></div>
+  <h2 class="part">Part B · 5 открытых вопросов</h2>
+  <p class="lead">Напиши ответ, потом открой эталон и честно оцени себя: 0, 1 или 2 балла. Схема ответа: термин → факт из кейса → последствие → решение, а в расчётах формула → подстановка → вывод.</p>
+  <div id="qb"></div>
+  <div id="sum"></div>
+</main>
+
+<style>
+.ob textarea{width:100%;min-height:110px;margin-top:12px;background:var(--bg3);color:var(--ink);border:1px solid #ffffff22;border-radius:12px;padding:10px 12px;font:16px/1.5 Inter,system-ui,sans-serif;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;background:#ffffff14;font-weight:700}
+.btn.y{background:var(--y);color:#0b1433}
+.pts{display:flex;gap:6px;margin-left:auto;align-items:center;font-size:14px;color:var(--mut)}
+.pts button{width:44px;height:44px;border-radius:12px;background:#ffffff14;font-weight:800}
+.pts button[aria-pressed=true]{background:var(--t);color:#0b1433}
+.model{margin-top:10px;padding:12px 14px;border-radius:12px;background:#4fc1c61a;border-left:4px solid var(--t)}
+.summary{margin-top:30px;background:var(--bg2);border-radius:18px;padding:20px}
+.summary h3{font-size:26px}
+.big{font:800 clamp(40px,8vw,64px)/1 Manrope,system-ui,sans-serif;color:var(--y);margin:10px 0}
+.summary p{color:var(--mut);margin:6px 0}
+.weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:14px}
+.weeks div{background:var(--bg3);border-radius:10px;padding:8px 10px;font-size:14px}
+.weeks div b{display:block;font-family:Manrope,system-ui,sans-serif}
+.weeks .lo{outline:2px solid var(--r)}
+</style>
+<script>
+// Банк вопросов тренажёра BIS. Каждая тема даёт по k вопросов в каждый из 5 вариантов.
+// Формат: [вопрос, [варианты], индекс правильного, объяснение]
+const TOPICS = [
+{ w: "W1–2", k: 3, name: "IS basics", q: [
+ ["A supermarket POS records barcode, price, quantity and time of every sale. Before any report is produced, these records are:", ["Information", "Data", "Knowledge", "Wisdom"], 1, "Сырые факты без обработки и контекста — это data."],
+ ["A store manager receives a weekly report of the top-10 products by revenue per branch. This report is:", ["Data", "Information", "Wisdom", "Metadata"], 1, "Данные уже обработаны и имеют смысл для решения — information."],
+ ["A bank's system records every ATM withdrawal the moment it happens. This IS is a:", ["TPS", "MIS", "DSS", "EIS"], 0, "Запись каждой операции в момент совершения — TPS."],
+ ["A logistics firm models delivery costs under five fuel-price scenarios before signing contracts. Which IS supports this?", ["EIS", "MIS", "TPS", "DSS"], 3, "Моделирование «что если» по сценариям — DSS."],
+ ["The CEO uses a dashboard with company KPIs, market data and drill-down to branches. This is a(n):", ["MIS", "EIS", "TPS", "Expert system"], 1, "Дашборд с KPI для топ-менеджмента, включая внешние данные — EIS (ESS)."],
+ ["According to O'Brien, the five resources of an IS are people, hardware, software, data and:", ["Procedures", "Networks", "Processes", "Policies"], 1, "У O'Brien пятый ресурс — networks. Procedures/processes — из других учебников."],
+ ["A hospital buys new EHR software, but nurses keep paper charts because nobody trained them. Which component was neglected?", ["Hardware", "Data", "People", "Networks"], 2, "Технология есть, но люди не обучены и не изменили работу — people (и процессы)."],
+ ["Which is an example of the IS activity 'control'?", ["Scanning barcodes at checkout", "Printing a receipt", "Checking that batch totals of entered invoices match the source documents", "Saving a file to disk"], 2, "Control — проверка и обратная связь: сверка итогов. Остальное — input, output, storage."],
+ ["Which statement about IS and IT is correct?", ["IT includes people and processes, IS does not", "IS includes IT plus people and processes", "IS and IT are exactly the same", "IS refers only to hardware"], 1, "IT — технологическая часть. IS = технологии + люди + процессы."],
+ ["Dumb terminals connected to one central computer that runs batch jobs describe which era?", ["Client/server", "Mainframe", "Cloud", "Personal computer"], 1, "Центральный компьютер с терминалами и пакетной обработкой — эпоха мейнфреймов."],
+ ["PCs request services from servers over a network that store data and run applications. This architecture is:", ["Peer-to-peer", "Mainframe", "Batch processing", "Client/server"], 3, "Клиенты запрашивают, серверы обрабатывают и хранят — client/server."],
+ ["An MIS primarily serves:", ["Middle managers with periodic, structured reports", "Top executives with external market data", "Clerks recording individual transactions", "Analysts running what-if simulations"], 0, "MIS — регулярные структурированные отчёты из данных TPS для среднего звена."],
+ ["Which of these is an operations support system rather than a management support system?", ["EIS", "DSS", "Process control system", "MIS"], 2, "Process control (управление производством) поддерживает операции. MIS, DSS, EIS — поддержка управления."],
+ ["The main benefit of an ERP system is that it:", ["Integrates core business processes in one shared database", "Replaces the internet inside the company", "Only manages contacts with customers", "Designs new products automatically"], 0, "ERP связывает финансы, склад, производство, HR в одной базе. Только клиенты — это CRM."],
+ ["An online bank launches features no competitor can quickly copy. Which role of IS does this show?", ["Support of business operations", "Support of decision making", "Support of competitive advantage", "Data storage"], 2, "Трудно копируемая функция — стратегическая роль IS, конкурентное преимущество."]
+]},
+{ w: "W3", k: 3, name: "Strategic advantage", q: [
+ ["Porter's Five Forces include all of the following EXCEPT:", ["Threat of new entrants", "Value chain analysis", "Bargaining power of suppliers", "Rivalry among existing competitors"], 1, "Value chain — другая модель Портера, не одна из пяти сил."],
+ ["A coffee chain's app stores points and order history, so customers lose benefits if they leave. This creates:", ["A barrier to entry", "Switching costs", "A substitute threat", "Cost leadership"], 1, "Клиенту дорого или невыгодно уходить — switching costs."],
+ ["An airline cuts costs by moving all check-in online and removing desk agents. Strategy:", ["Cost leadership", "Differentiation", "Alliance", "Growth"], 0, "Снижение затрат, чтобы быть дешевле — cost leadership."],
+ ["A bank, a telecom operator and a retailer build one shared app ecosystem. Strategy:", ["Growth", "Innovation", "Alliance", "Cost leadership"], 2, "Объединение с партнёрами — alliance."],
+ ["The first company in a market to introduce QR-code payments is pursuing:", ["Differentiation", "Growth", "Cost leadership", "Innovation"], 3, "Новый продукт или процесс, которого ещё нет на рынке — innovation."],
+ ["When every bank in the country has a mobile app, having a mobile app is a:", ["Competitive advantage", "Competitive necessity", "Barrier to entry", "Switching cost"], 1, "Если это есть у всех, это условие выживания, а не преимущество."],
+ ["Which is a PRIMARY activity in Porter's value chain?", ["Human resource management", "Procurement", "Outbound logistics", "Technology development"], 2, "Primary: inbound, operations, outbound, marketing & sales, service. Остальное — support."],
+ ["Which is a SUPPORT activity in Porter's value chain?", ["Operations", "Marketing and sales", "Service", "Human resource management"], 3, "HR — вспомогательное звено."],
+ ["For a medical software company, a new law requiring all clinics to use e-records is a(n):", ["Strength", "Weakness", "Opportunity", "Threat"], 2, "Внешний фактор, который увеличивает спрос — opportunity."],
+ ["A SWOT strategy that uses internal strengths to counter external threats is:", ["S-O", "W-O", "S-T", "W-T"], 2, "Strengths против Threats — S-T."],
+ ["A retailer has outdated legacy systems (W) while cheap cloud services are now available (O). A W-O strategy is to:", ["Migrate to cloud/SaaS to replace legacy systems", "Use its strong brand to fight a new rival", "Cut all IT spending", "Exit the market"], 0, "W-O: закрыть слабость с помощью возможности."],
+ ["A strategic disadvantage of outsourcing a core function is:", ["Lower cost", "Access to vendor expertise", "Loss of control over operations and data", "More focus on core business"], 2, "Минус, который важен для стратегии — потеря контроля и данных. Остальное — плюсы."],
+ ["Business Process Reengineering (BPR) means:", ["Small incremental improvements", "Radical redesign of processes from scratch", "Buying new hardware", "Outsourcing IT support"], 1, "BPR — радикальная перестройка процесса, а не постепенное улучшение."],
+ ["An e-commerce firm offers personalised recommendations and service competitors cannot match. Strategy:", ["Cost leadership", "Differentiation", "Alliance", "Growth"], 1, "Отличаться от конкурентов уникальной ценностью — differentiation."],
+ ["A platform so expensive to build that start-ups cannot enter the market creates:", ["A barrier to entry", "A switching cost", "A substitute threat", "Supplier power"], 0, "Высокая стоимость входа отпугивает новых игроков — barrier to entry."]
+]},
+{ w: "W4–5", k: 3, name: "Hardware", q: [
+ ["A 4-core server shows 100% CPU utilisation; adding RAM does not help. The bottleneck is:", ["RAM latency", "Storage I/O", "CPU processing power", "Network bandwidth"], 2, "Процессор загружен полностью — не хватает CPU."],
+ ["A server constantly swaps to disk while CPU load is 30%. The most likely bottleneck is:", ["Insufficient RAM", "CPU speed", "Network bandwidth", "Monitor resolution"], 0, "Swap на диск = память заполнена. CPU свободен."],
+ ["A RAID 1 array uses two 4 TB drives. Usable capacity:", ["8 TB", "4 TB", "2 TB", "6 TB"], 1, "RAID 1 — зеркало: полезен объём одного диска."],
+ ["A RAID 5 array uses four 2 TB drives. Usable capacity:", ["8 TB", "4 TB", "6 TB", "2 TB"], 2, "RAID 5: (n − 1) × диск = 3 × 2 = 6 TB."],
+ ["Which RAID level provides NO fault tolerance?", ["RAID 1", "RAID 5", "RAID 0", "RAID 10"], 2, "RAID 0 только делит данные; сломался один диск — потеряно всё."],
+ ["The key idea of the von Neumann architecture is that:", ["Program instructions and data are stored in the same memory", "Every program has its own separate CPU", "Computers need no memory", "All processing happens in the cloud"], 0, "Программа и данные хранятся в одной памяти, CPU выполняет команды по очереди."],
+ ["Which part of the CPU performs arithmetic and logical operations?", ["Control unit", "ALU", "Cache", "Bus"], 1, "ALU — Arithmetic Logic Unit. Control unit управляет, bus передаёт."],
+ ["Which order lists the memory hierarchy from fastest to slowest?", ["HDD > SSD > RAM > cache", "Cache > RAM > SSD > HDD", "RAM > cache > HDD > SSD", "SSD > cache > RAM > HDD"], 1, "Чем ближе к процессору, тем быстрее: cache > RAM > SSD > HDD."],
+ ["Which storage is volatile (loses data without power)?", ["SSD", "HDD", "RAM", "USB flash drive"], 2, "RAM стирается при выключении."],
+ ["A store has a touchscreen kiosk, a thermal label printer and a wireless access point. The WAP is a(n):", ["Input device", "Output device", "Communication device", "Storage device"], 2, "Точка доступа передаёт данные по сети — communication."],
+ ["In the same store, the self-checkout touchscreen kiosk is primarily a(n):", ["Input device", "Output device", "Communication device", "Processing device"], 0, "Покупатель вводит данные касанием — input."],
+ ["RFID tags read by warehouse gates are an example of:", ["Output technology", "Input technology", "Storage technology", "Processing technology"], 1, "Метки считываются и вводят данные в систему — input."],
+ ["Hardware sizing should be based on:", ["Average load", "Peak load plus a growth margin", "Minimum load", "The vendor's default configuration"], 1, "Система должна выдержать пик (например, распродажу) и рост."],
+ ["Moore's Law states that:", ["Network value grows with the square of users", "Transistor count on a chip doubles roughly every two years", "Data errors cost 1-10-100", "Software prices halve every year"], 1, "Мур — про чипы. Квадрат пользователей — Меткалф."],
+ ["A user accidentally deletes a file on a RAID 1 array. What is true?", ["It can be restored from the mirror disk", "The file is deleted on both disks; a separate backup is needed", "Switching to RAID 0 would recover it", "The cache restores it automatically"], 1, "RAID — не backup: удаление сразу попадает на оба диска."]
+]},
+{ w: "W6", k: 2, name: "Software", q: [
+ ["Software costs $500/month, auto-renews yearly, gives no source code and no local install; access ends when payment stops. This is:", ["Perpetual license", "Open-source", "SaaS / subscription", "Freeware"], 2, "Подписка без установки и кода — SaaS."],
+ ["Software whose source code anyone can view and modify is:", ["Freeware", "Open-source", "Shareware", "Perpetual"], 1, "Открытый исходный код — open-source."],
+ ["Which is a function of an operating system?", ["Editing photos", "Managing CPU, memory and files", "Running CRM campaigns", "Compiling reports for the CEO"], 1, "ОС управляет ресурсами компьютера, файлами и задачами."],
+ ["Middleware is software that:", ["Connects different applications so they can exchange data", "Removes viruses", "Is a spreadsheet program", "Controls a printer"], 0, "Middleware — прослойка между системами."],
+ ["A startup wants to run its own ML models but let the provider manage servers, OS and runtime. Best model:", ["IaaS", "PaaS", "SaaS", "On-premise"], 1, "Свой код, а платформа провайдера — PaaS."],
+ ["A firm uses email and CRM through a browser; the provider manages everything. Model:", ["IaaS", "PaaS", "SaaS", "Colocation"], 2, "Готовое приложение через браузер — SaaS."],
+ ["Option A: SaaS 3.6M KZT/year. Option B: custom system 10M upfront + 0.5M/year. Over 5 years:", ["A is cheaper by 5.5M", "B is cheaper by 5.5M", "They are equal", "A is cheaper by 2.5M"], 1, "A = 18M, B = 12.5M → B дешевле на 5.5M."],
+ ["Total Cost of Ownership includes:", ["Only the license price", "License, implementation, training, support and hardware over the lifetime", "Only hardware", "Only IT staff salaries"], 1, "TCO — все затраты за весь срок жизни системы."],
+ ["A CRM system is an example of:", ["System software", "Application software", "An operating system", "A device driver"], 1, "CRM решает задачи бизнеса — application software."],
+ ["How does freeware differ from open-source software?", ["Freeware's code is always open", "Freeware is free but its code is closed", "Both require a subscription", "Open-source is always paid"], 1, "Freeware бесплатна, но менять код нельзя."]
+]},
+{ w: "W7", k: 3, name: "Data quality", q: [
+ ["A website shows a price of 15,000 KZT, but the database stores 150,000 KZT due to a decimal error. Dimension violated:", ["Accuracy", "Completeness", "Timeliness", "Uniqueness"], 0, "Значение не совпадает с реальностью — accuracy."],
+ ["After a bank merger, the database has 50,000 duplicate IINs. Dimension violated:", ["Validity", "Uniqueness", "Timeliness", "Accuracy"], 1, "Дубли — uniqueness."],
+ ["A customer record is saved without the required phone number. Dimension violated:", ["Completeness", "Consistency", "Validity", "Uniqueness"], 0, "Обязательное поле пустое — completeness."],
+ ["A birth date stored as '31.02.2001' violates:", ["Accuracy", "Validity", "Timeliness", "Uniqueness"], 1, "31 февраля не существует — значение нарушает правило формата: validity."],
+ ["Inventory is updated once a week, so managers see stock that no longer exists. Dimension violated:", ["Consistency", "Completeness", "Timeliness", "Validity"], 2, "Данные устарели — timeliness."],
+ ["A customer's address differs across the CRM, billing and shipping systems. Dimension violated:", ["Consistency", "Uniqueness", "Accuracy", "Completeness"], 0, "Один факт по-разному в разных системах — consistency."],
+ ["The 1-10-100 rule says that per record:", ["Prevention costs $1, correction $10, failure $100", "Correction is the cheapest stage", "Failure costs $10", "All stages cost the same"], 0, "Чем позже нашли ошибку, тем дороже."],
+ ["1,000 bad records reach customers without being fixed. By the 1-10-100 rule the cost is about:", ["$1,000", "$10,000", "$100,000", "$1,000,000"], 2, "Стадия failure: 1 000 × $100 = $100 000."],
+ ["Who monitors and fixes data quality day to day?", ["Data owner", "Data steward", "CEO", "End user"], 1, "Data steward — ежедневная работа с качеством."],
+ ["Who decides who may use a data set and is accountable for it?", ["Data steward", "Database administrator", "Data owner", "External auditor"], 2, "Data owner — владелец, отвечает и решает про доступ."],
+ ["Metadata is:", ["Data about data", "Deleted data", "Encrypted data", "Big data"], 0, "Описание данных: что значит поле, формат, владелец."],
+ ["Master data refers to:", ["Core shared entities such as customers and products used by all systems", "Temporary log files", "Backup copies", "User passwords"], 0, "Главные справочники компании, общие для всех систем."],
+ ["The best way to prevent typos during manual data entry is:", ["A monthly audit", "Validation rules and drop-down lists at the point of entry", "A bigger hard drive", "A data warehouse"], 1, "Предотвращение при вводе — самая дешёвая стадия ($1)."],
+ ["Which is the correct data hierarchy from smallest to largest?", ["Field → character → record → file", "Character → field → record → file → database", "Record → field → database → file", "Byte → database → field → record"], 1, "Символ → поле → запись → файл/таблица → база."],
+ ["'Single source of truth' means:", ["Each fact has one authoritative record that all systems use", "Only one user can access the data", "There is only one backup", "There is one password for everyone"], 0, "Одна правильная запись на факт, все системы берут её оттуда."]
+]},
+{ w: "W8", k: 2, name: "Responsible AI", q: [
+ ["A credit model rejects 73% of rural and 31% of urban applicants; 90% of training data was urban. This is:", ["Hallucination", "Overfitting", "Algorithmic bias", "Model drift"], 2, "Нерепрезентативные данные → несправедливость к группе: bias."],
+ ["A government chatbot confidently cites a law that does not exist. This is:", ["Bias", "Hallucination", "Drift", "Underfitting"], 1, "Уверенно выдаёт неправду — hallucination."],
+ ["A recommender's conversion fell from 8.2% to 3.1% over a year as customer tastes changed. This is:", ["Model drift", "Algorithmic bias", "Hallucination", "Overfitting"], 0, "Мир изменился, модель устарела — drift."],
+ ["A model scores 99% on training data but 60% on new data. This is:", ["Drift", "Overfitting", "Bias", "Hallucination"], 1, "Зазубрила обучающие примеры — overfitting."],
+ ["Explainable AI (XAI) means:", ["The AI can show which factors drove a decision", "A very large AI model", "AI trained without data", "Encrypted AI"], 0, "Можно объяснить решение: «отказ из-за долга и дохода»."],
+ ["In a hospital, 'human-in-the-loop' means:", ["The AI makes the final diagnosis alone", "The AI highlights suspicious areas and the doctor decides", "Patients choose the diagnosis", "Nobody reviews the AI's output"], 1, "Финальное решение принимает человек."],
+ ["Removing the 'region' column from a credit model does not remove bias because:", ["Proxy variables such as postal code can still encode the group", "Models ignore all columns", "Region is always required by law", "Bias comes only from code bugs"], 0, "Proxy-признаки косвенно выдают группу."],
+ ["The Responsible AI principle that a specific person or organisation answers for AI decisions is:", ["Accountability", "Availability", "Scalability", "Elasticity"], 0, "Accountability — ответственность."],
+ ["The best first response to a biased lending model is:", ["A fairness audit and retraining on representative data", "Hiding the model from regulators", "Adding even more urban data", "Turning off logging"], 0, "Проверить результаты по группам и переобучить на полных данных."],
+ ["Data where names are replaced by codes but can be re-identified with a key is:", ["No longer personal data", "Still personal data (pseudonymised)", "The same as anonymised data", "Always illegal to store"], 1, "Pseudonymization: по ключу человека можно найти."]
+]},
+{ w: "W9", k: 3, name: "Databases & SQL", q: [
+ ["According to O'Brien, keeping separate files for each department mainly causes:", ["Data redundancy and inconsistency", "Faster integration", "Referential integrity", "Normalisation"], 0, "Дубли и расхождения — главные проблемы file processing."],
+ ["'Program-data dependence' in file processing means:", ["File formats are tied to the specific programs that use them", "Data is independent of programs", "Data is always encrypted", "Data is stored in the cloud"], 0, "Сменили формат файла — переписывай программу."],
+ ["A primary key:", ["Links to another table's key", "Uniquely identifies each row and cannot be null", "Stores user passwords", "Groups rows for reports"], 1, "PK — уникальный идентификатор строки."],
+ ["A foreign key is:", ["An encryption key", "A backup copy of a table", "A field that references the primary key of another table", "A unique row ID"], 2, "FK связывает таблицы, ссылаясь на PK."],
+ ["A transfer debits account A, the system crashes before crediting B, and the database rolls everything back. Which property?", ["Durability", "Isolation", "Atomicity", "Consistency"], 2, "Всё или ничего — atomicity."],
+ ["Two clerks read stock = 50 at the same time and one update overwrites the other. Which property is violated?", ["Atomicity", "Isolation", "Durability", "Validity"], 1, "Lost update — параллельные транзакции мешают друг другу: isolation."],
+ ["After a transaction commits, the power fails, yet the data is still there. Property:", ["Durability", "Consistency", "Atomicity", "Isolation"], 0, "Подтверждённое не пропадает — durability."],
+ ["First normal form (1NF) requires:", ["No transitive dependencies", "Atomic values and no repeating groups", "Full dependence on a composite key", "Encryption of all fields"], 1, "Одно значение в ячейке, нет повторяющихся групп."],
+ ["Third normal form (3NF) removes:", ["Repeating groups", "Partial dependencies", "Transitive dependencies", "Primary keys"], 2, "3NF: неключевые поля не зависят друг от друга."],
+ ["Which statement about WHERE and HAVING is correct?", ["WHERE filters groups; HAVING filters rows", "WHERE filters rows before grouping; HAVING filters groups after grouping", "They are identical", "HAVING sorts results"], 1, "WHERE — строки до GROUP BY, HAVING — группы после."],
+ ["SELECT dept, COUNT(*) FROM emp GROUP BY dept HAVING COUNT(*) > 10 returns:", ["Employees with ID above 10", "Departments with more than 10 employees", "The first 10 departments", "All departments"], 1, "HAVING оставляет группы (отделы), где больше 10 строк."],
+ ["customers LEFT JOIN orders returns:", ["Only customers who have orders", "All customers, with NULLs where they have no orders", "Only orders", "Every customer paired with every order"], 1, "LEFT JOIN сохраняет все строки левой таблицы."],
+ ["Analysing five years of sales by region and month is a task for:", ["OLTP", "OLAP", "A TPS", "ACID"], 1, "Анализ истории по разрезам — OLAP."],
+ ["A data warehouse is:", ["A real-time transaction database", "Integrated historical data from many systems for analysis", "A backup tape", "A shared spreadsheet"], 1, "История из разных систем для BI и отчётов."],
+ ["Finding which products are often bought together in five years of receipts is:", ["Data mining", "OLTP", "Normalisation", "Data entry"], 0, "Поиск скрытых закономерностей — data mining."]
+]},
+{ w: "W10", k: 2, name: "Networks", q: [
+ ["A hospital in one building, about 200 m across, connected by Ethernet switches, uses a:", ["WAN", "MAN", "LAN", "PAN"], 2, "Одно здание — LAN."],
+ ["Offices in Almaty, Dubai and London must connect securely over the public internet. Use:", ["VLAN", "VPN", "Bluetooth", "LoRa"], 1, "Зашифрованный туннель через интернет — VPN."],
+ ["To logically separate HR traffic from guest Wi-Fi traffic inside one office network, use:", ["VPN", "VLAN", "WAN", "MAN"], 1, "Логическое деление сети внутри здания — VLAN."],
+ ["Under Metcalfe's Law, if users grow from 50 to 100, network value grows roughly:", ["2 times", "4 times", "10 times", "50 times"], 1, "Ценность ~ n²: удвоение пользователей → ×4."],
+ ["Using n(n − 1), how many possible connections do 20 users have?", ["40", "200", "380", "400"], 2, "20 × 19 = 380."],
+ ["The TCP/IP model has how many layers?", ["7", "4", "5", "3"], 1, "Application, Transport, Internet, Network Access."],
+ ["Which device connects different networks, such as an office LAN and the internet?", ["Switch", "Router", "Hub", "Repeater"], 1, "Router — между сетями; switch — внутри LAN."],
+ ["An extranet is:", ["A public website", "An internal network for employees only", "A network giving partners and suppliers controlled access", "Home Wi-Fi"], 2, "Extranet — доступ для партнёров. Только сотрудники — intranet."],
+ ["Soil sensors in remote fields far from cell towers need low-power, long-range links. Best choice:", ["Bluetooth", "LoRa", "Wi-Fi", "NFC"], 1, "LoRa — дальняя связь с малым энергопотреблением."],
+ ["A topology where every device connects to one central switch is:", ["Bus", "Ring", "Star", "Mesh"], 2, "Все к центру — star."]
+]},
+{ w: "W11", k: 3, name: "Risk & controls", q: [
+ ["A DDoS attack primarily targets:", ["Confidentiality", "Integrity", "Availability", "Authenticity"], 2, "Сервис недоступен для пользователей — availability."],
+ ["A student changes grades in the university database without permission. Violated:", ["Confidentiality", "Integrity", "Availability", "Scalability"], 1, "Данные изменены без разрешения — integrity."],
+ ["A customer list is leaked online. Violated:", ["Confidentiality", "Integrity", "Availability", "Durability"], 0, "Данные увидели посторонние — confidentiality."],
+ ["A firewall blocks unauthorised traffic before it reaches internal systems. Control type:", ["Detective", "Corrective", "Preventive", "Deterrent"], 2, "Не даёт атаке случиться — preventive."],
+ ["An IDS alerts administrators about suspicious traffic but does not block it. Control type:", ["Preventive", "Detective", "Corrective", "Compensating"], 1, "Только замечает — detective."],
+ ["Restoring systems from backup after a ransomware attack is a:", ["Preventive control", "Detective control", "Corrective control", "Deterrent control"], 2, "Исправляет последствия — corrective."],
+ ["Likelihood = 4, Impact = 5. The company treats risks above 15 and accepts those below 10. Level and response:", ["Low — accept", "High — treat with controls", "Medium — transfer", "High — avoid by closing the business"], 1, "4 × 5 = 20 > 15 → высокий, treat."],
+ ["Likelihood = 2, Impact = 3 on the scale Low 1–8, Medium 9–15, High 16–25. Level:", ["Low", "Medium", "High", "Critical"], 0, "2 × 3 = 6 → Low."],
+ ["Buying cyber-insurance is which risk response?", ["Avoid", "Transfer", "Accept", "Treat"], 1, "Риск перекладывается на страховщика — transfer."],
+ ["The principle of least privilege means:", ["Everyone gets admin rights", "Each user gets only the minimum access needed for the job", "Access depends on seniority", "Passwords are not required"], 1, "Минимально необходимый доступ."],
+ ["An accountant can view invoices but cannot approve payments. This is:", ["Separation of duties", "Defense in depth", "Availability", "Encryption"], 0, "Одна операция разделена между людьми."],
+ ["A password plus a one-time SMS code is:", ["Single-factor authentication", "Multi-factor authentication", "Biometrics only", "Least privilege"], 1, "Знаю (пароль) + имею (телефон) = MFA."],
+ ["Badge-controlled doors, a firewall, MFA, encryption and staff training together illustrate:", ["Defense in depth", "A single point of failure", "Risk acceptance", "Data redundancy"], 0, "Несколько слоёв защиты."],
+ ["A fired nurse logs in with her old password a week later. Which control failed?", ["Physical", "Administrative — revoking access on termination", "Encryption", "Camera surveillance"], 1, "Процедура отзыва доступа — administrative."],
+ ["An unpatched server is best described as a:", ["Threat", "Vulnerability", "Asset", "Control"], 1, "Слабое место, через которое срабатывает угроза."]
+]},
+{ w: "W12", k: 2, name: "Threats, privacy, ethics", q: [
+ ["A Kazakh fintech stores customer biometrics in Frankfurt without telling customers. Which two issues apply?", ["GDPR and ISO 27001", "Kazakhstan's data localisation rule and failure to give notice", "PCI-DSS and patent law", "SOX and antitrust law"], 1, "Клиенты казахстанские → закон РК о локализации + нарушен принцип notice."],
+ ["Bots try leaked username/password pairs from thousands of IP addresses. This attack is:", ["Phishing", "Credential stuffing", "DDoS", "SQL injection"], 1, "Пароли из старых утечек — credential stuffing; защита — MFA."],
+ ["The best defense against SQL injection is:", ["A bigger server", "Parameterised queries", "More RAM", "A VPN"], 1, "Ввод пользователя не выполняется как команда SQL."],
+ ["An email pretending to be from a bank asks you to 'verify your account' via a link. This is:", ["Phishing", "A worm", "DDoS", "A trojan"], 0, "Поддельное письмо выманивает данные — phishing."],
+ ["Ransomware is malware that:", ["Encrypts files and demands payment", "Floods a website with traffic", "Only shows adverts", "Speeds up the computer"], 0, "Шифрует и требует выкуп; защита — backup вне сети."],
+ ["Which protects a new technical invention?", ["Copyright", "Patent", "Trademark", "Trade secret"], 1, "Изобретение — patent."],
+ ["A secret recipe kept confidential instead of being published is protected as a:", ["Patent", "Trade secret", "Copyright", "Trademark"], 1, "Коммерческая тайна — trade secret."],
+ ["Code written by an employee as part of an assigned task is usually:", ["Always owned by the employee", "Work-for-hire: the employer owns the economic rights", "Public domain", "Owned by the university"], 1, "Служебное произведение — права у работодателя."],
+ ["The Fair Information Practice of 'notice' means:", ["Telling people what data is collected and how it will be used", "Deleting all data yearly", "Encrypting all data", "Selling data to partners"], 0, "Человек должен знать о сборе и использовании данных."],
+ ["Which is an example of an insider threat?", ["A hacker abroad", "A former employee misusing a still-active account", "A flood in the server room", "A virus from a spam email"], 1, "Вред от своего или бывшего сотрудника."]
+]},
+{ w: "W13", k: 2, name: "Emerging tech", q: [
+ ["The correct order of IoT layers is:", ["Platform → Sensor → Action → Connectivity", "Sensor → Connectivity → Platform → Action", "Action → Platform → Sensor → Connectivity", "Connectivity → Sensor → Action → Platform"], 1, "Измерить → передать → проанализировать → отреагировать."],
+ ["A refrigerated truck raises a temperature alarm locally even with no network connection. This is:", ["Edge computing", "Blockchain", "SaaS", "OLAP"], 0, "Обработка на самом устройстве — edge."],
+ ["A corrupt official records a fake land sale in a public blockchain and it stays forever. This shows that:", ["Blockchain is always insecure", "Blockchain guarantees data accuracy", "Immutability preserves false input; blockchain cannot verify real-world facts", "Smart contracts reverse fraud automatically"], 2, "Garbage in, garbage out: oracle problem."],
+ ["Procurement among known government agencies is best suited to a:", ["Public blockchain", "Permissioned blockchain", "Email chain", "Shared spreadsheet"], 1, "Участники известны и подотчётны — permissioned."],
+ ["A smart contract is:", ["A scanned paper contract", "Self-executing code on a blockchain", "An AI lawyer", "An encrypted email"], 1, "«Если доставка подтверждена — отправь оплату»."],
+ ["Predicting crop yield from three years of sensor data with known actual yields is:", ["Unsupervised learning", "Supervised learning", "Reinforcement learning", "Rule-based system"], 1, "Есть правильные ответы (урожай) — supervised."],
+ ["Grouping customers into segments without predefined labels is:", ["Supervised learning", "Unsupervised learning", "Reinforcement learning", "Regression"], 1, "Нет меток, ищем группы — unsupervised."],
+ ["A warehouse robot that learns routes through rewards and penalties uses:", ["Supervised learning", "Unsupervised learning", "Reinforcement learning", "Normalisation"], 2, "Награды и штрафы — reinforcement."],
+ ["A hospital's own servers fail often. It wants provider-managed hardware but its own OS and applications. Best model:", ["SaaS", "PaaS", "IaaS", "Peer-to-peer"], 2, "Только железо у провайдера — IaaS."],
+ ["For AI-controlled traffic lights, the most critical data quality dimensions are:", ["Uniqueness and validity", "Timeliness and accuracy", "Completeness only", "Consistency of colours"], 1, "Пробка сейчас, а не 10 минут назад, и исправные датчики."]
+]},
+{ w: "W14", k: 2, name: "IT strategy", q: [
+ ["The CEO wants to be the leading digital bank; the CTO designs an IT strategy, which then drives new mobile, cloud and API infrastructure. SAM perspective:", ["Strategy Execution", "Technology Transformation", "Competitive Potential", "Service Level"], 1, "Бизнес → IT-стратегия → IT-инфраструктура."],
+ ["A new AI capability lets a firm launch a business model it never had. SAM perspective:", ["Competitive Potential", "Strategy Execution", "Service Level", "Technology Transformation"], 0, "IT-стратегия открывает новую бизнес-стратегию."],
+ ["Investment 8M KZT, benefit 3M KZT/year for 5 years. ROI =", ["187.5%", "87.5%", "62.5%", "37.5%"], 1, "(15 − 8) / 8 = 87.5%. 187.5% — забыли вычесть затраты."],
+ ["An ERP cost 8M KZT and produced 2.4M KZT of benefits. ROI =", ["−70%", "30%", "−30%", "70%"], 0, "(2.4 − 8) / 8 = −70%."],
+ ["McFarlan grid: an airline's reservation system is critical today, but future IT projects are not strategic. Quadrant:", ["Strategic", "Factory", "Turnaround", "Support"], 1, "Высокое текущее, низкое будущее — Factory."],
+ ["McFarlan grid: a small cement plant where IT matters little now and in the future. Quadrant:", ["Support", "Factory", "Strategic", "Turnaround"], 0, "Низкое и низкое — Support."],
+ ["McFarlan grid: a traditional retailer with minor IT today plans an online marketplace that will reshape the business. Quadrant:", ["Factory", "Support", "Turnaround", "Strategic"], 2, "Низкое текущее, высокое будущее — Turnaround."],
+ ["McKinsey 7S: the ERP works, but employees were never trained to use it. Which S?", ["Systems", "Skills", "Structure", "Strategy"], 1, "Умения сотрудников — skills."],
+ ["A bank accumulated 14 incompatible systems over 10 years. This mainly shows a lack of:", ["IT governance", "Network bandwidth", "RAM", "Normalisation"], 0, "Никто не утверждал и не проверял IT-решения централизованно."],
+ ["A conversion approach where old and new systems run side by side for a period is:", ["Direct (big bang)", "Parallel", "Pilot", "Phased"], 1, "Parallel — безопасно, но дорого."]
+]}
+];
+
+// Открытые вопросы (Part B), по 5 на вариант: [вопрос, эталонный ответ]
+const OPEN = [
+[
+ ["Define the CIA triad. Which element does a DDoS attack primarily target, and why?", "Confidentiality — данные видят только те, кому можно; Integrity — данные не изменены без разрешения; Availability — система доступна, когда нужна. DDoS бьёт по Availability: тысячи устройств заваливают сервер запросами, и настоящие пользователи не могут зайти. Данные при этом не крадутся и не меняются, поэтому C и I не затронуты. Защита: DDoS-фильтрация, CDN, резервные мощности."],
+ ["Calculate ROI: investment = 8M KZT, annual benefit = 3M KZT, useful life = 5 years. Show all steps and give a recommendation.", "Total benefit = 3M × 5 = 15M. ROI = (15M − 8M) / 8M × 100% = 87.5%. Payback = 8 / 3 ≈ 2.7 года — меньше срока жизни 5 лет. Рекомендация: инвестировать. Риски: выгоды могут не реализоваться, если сотрудников не обучить (7S: skills)."],
+ ["EduCenter registers students on paper forms; admins type them into separate Excel files per city; payments are reconciled manually once a month. Identify two data quality risks with a concrete failure scenario for each.", "1) Accuracy: при ручном переносе с бумаги опечатка в телефоне родителя → уведомления о пропусках не доходят. 2) Uniqueness / consistency: отдельные Excel по городам → ученик, переехавший из Астаны в Алматы, записан дважды, расписания расходятся. Также timeliness: сверка оплат раз в месяц → оплативший ученик числится должником. Мера: одна TPS с проверкой при вводе."],
+ ["Explain what this query returns and the role of WHERE and HAVING: SELECT region, SUM(amount) FROM sales WHERE year = 2025 GROUP BY region HAVING SUM(amount) > 1000000;", "WHERE сначала оставляет только строки продаж 2025 года (фильтр строк до группировки). GROUP BY собирает их по регионам. HAVING оставляет только регионы, где сумма продаж за 2025 год больше 1 000 000 (фильтр групп). Результат: список регионов и их суммы за 2025 год, только для регионов выше 1 млн."],
+ ["Using the McFarlan strategic grid, classify a fully digital bank. Justify your answer using both axes.", "Strategic. Текущее влияние высокое: если мобильное приложение и core-banking упадут, банк остановится. Будущее влияние высокое: новые продукты (AI-скоринг, API для партнёров) — основа стратегии роста. Значит, IT должно управляться на уровне топ-менеджмента, с крупными инвестициями и сильным governance."]
+],[
+ ["Option A: SaaS at 2.4M KZT/year. Option B: custom system at 6M KZT upfront + 0.8M KZT/year maintenance. Calculate 5-year TCO and recommend.", "A = 2.4 × 5 = 12M. B = 6 + 0.8 × 5 = 10M. B дешевле на 2M. Но рекомендация учитывает риски: своя разработка может затянуться, поддержка ложится на компанию, нужны свои специалисты; SaaS запускается быстро и обновляется сам. Если процессы стандартные и нет IT-команды — разумно выбрать A, несмотря на разницу; если процессы уникальные и есть команда — B."],
+ ["Apply Porter's Five Forces to a food-delivery app in Almaty. For two of the forces, suggest how an information system can reduce the pressure.", "Rivalry — несколько конкурирующих сервисов; New entrants — низкий барьер для новых приложений; Substitutes — самовывоз, звонок в ресторан; Buyer power — клиенту легко переключиться; Supplier power — рестораны и курьеры. IS: 1) против buyer power — программа лояльности и история заказов создают switching costs; 2) против rivalry/new entrants — алгоритм маршрутизации и прогнозирование спроса снижают время доставки и затраты (cost leadership), что трудно скопировать."],
+ ["A risk has Likelihood = 3 and Impact = 5. Using the scale Low 1–8, Medium 9–15, High 16–25, classify it, choose a response and propose one preventive and one detective control.", "3 × 5 = 15 → Medium (верхняя граница). Ответ: treat (снизить), возможно с transfer через страховку. Preventive: MFA или firewall, не дающий атаке случиться. Detective: IDS или мониторинг логов, чтобы быстро заметить инцидент."],
+ ["A clinic keeps patient data in separate files for registration, lab and billing. Using O'Brien, explain the problems and the alternative.", "File processing approach: redundancy — данные пациента в трёх файлах; inconsistency — сменили телефон в регистратуре, в биллинге старый; data dependence — каждый файл привязан к своей программе; сложно собрать общий отчёт и обеспечить безопасность. Альтернатива — database approach: одна база под управлением DBMS, таблицы связаны ключами (ID пациента), единые правила, права доступа и резервное копирование."],
+ ["Describe the four IoT layers for a smart greenhouse, giving a concrete example for each.", "1) Sensors: датчики влажности почвы, температуры, освещённости. 2) Connectivity: Wi-Fi или LoRa передаёт показания. 3) Platform: облако хранит данные, анализирует и сравнивает с порогами. 4) Action: автоматически включается полив или вентиляция, агроном получает уведомление. Edge-обработка позволяет поливать даже при обрыве связи."]
+],[
+ ["A company network grows from 40 to 80 users. Using Metcalfe's Law, calculate the number of possible connections before and after and the ratio. What does this mean for the business?", "До: 40 × 39 = 1 560. После: 80 × 79 = 6 320. Отношение ≈ 4,05 — ценность выросла примерно в 4 раза при удвоении пользователей. Для бизнеса: инвестиции в подключение новых пользователей (сотрудников, партнёров, клиентов платформы) дают непропорционально большую отдачу; поэтому платформы стремятся к росту."],
+ ["A Kazakh e-commerce start-up has a strong mobile team, weak cybersecurity, growing online shopping in the regions and new foreign competitors entering. Build a SWOT and propose one S-O and one W-T strategy.", "S: сильная мобильная команда. W: слабая кибербезопасность. O: рост онлайн-покупок в регионах. T: приход иностранных конкурентов. S-O: быстро выпустить лёгкое мобильное приложение для регионов (казахский язык, оплата по QR). W-T: срочно внедрить MFA, шифрование и аудит безопасности, чтобы утечка не отдала клиентов конкурентам."],
+ ["A bank's AI rejects far more applicants from rural areas. Training data was 90% urban. Identify the issue, explain the cause and propose two mitigations.", "Algorithmic bias. Причина: нерепрезентативные обучающие данные — модель почти не видела сельских заёмщиков; proxy-признаки (регион, индекс) косвенно влияют. Меры: 1) fairness audit — сравнить долю отказов по группам; 2) переобучить на сбалансированных данных и убрать proxy-признаки; плюс human-in-the-loop и право обжаловать отказ."],
+ ["Explain ACID using a bank transfer of 100,000 KZT. Which property is violated in a 'lost update'?", "Atomicity — списание с A и зачисление на B происходят вместе или не происходят вовсе. Consistency — после операции правила соблюдены (сумма денег не меняется, остаток не отрицательный). Isolation — параллельные переводы не мешают друг другу. Durability — после подтверждения перевод не пропадёт даже при сбое. Lost update — нарушение isolation; лечится блокировкой (locking)."],
+ ["A telecom's IT department upgrades its data centre to improve uptime and support speed for internal users. Which SAM perspective is this? Explain the chain.", "Service Level. Цепочка: IT strategy → IT infrastructure → organizational infrastructure: IT само решает улучшить свои сервисы, перестраивает инфраструктуру, и это повышает качество обслуживания пользователей в организации. Бизнес-стратегия здесь не меняется. (Не путай с Technology Potential: так в литературе иногда называют Technology Transformation.)"]
+],[
+ ["Calculate usable capacity: (a) RAID 5 with four 4 TB disks; (b) RAID 1 with two 4 TB disks. How many disk failures can each survive? Why is RAID not a backup?", "(a) RAID 5: (4 − 1) × 4 = 12 TB, переживёт отказ 1 диска. (b) RAID 1: 4 TB, переживёт отказ 1 диска. RAID не backup: удаление файла, вирус или шифровальщик сразу затрагивают все диски массива. Backup — отдельная копия в другом месте (правило 3-2-1), из которой можно вернуть прошлую версию."],
+ ["Recommend IaaS, PaaS or SaaS for each need and justify: (1) HR department needs payroll software quickly; (2) developers want to deploy their own ML app without managing servers; (3) IT team needs full control of OS on rented servers.", "(1) SaaS — готовая программа через браузер, быстрый старт, провайдер всё обслуживает. (2) PaaS — свой код, а серверы, ОС и среда у провайдера. (3) IaaS — провайдер даёт только железо и виртуальные машины, ОС и софт ставит и контролирует сама компания."],
+ ["Identify each attack and its main defense: (a) an employee receives a fake 'IT support' email asking for a password; (b) thousands of login attempts with leaked passwords from many IPs; (c) a search box returns the whole customer table after a special input.", "(a) Phishing — обучение сотрудников, фильтры почты, MFA. (b) Credential stuffing — MFA, лимит попыток, проверка утёкших паролей; блокировка одного IP не помогает. (c) SQL injection — parameterized queries и проверка ввода."],
+ ["A firm has 2,000 incorrect customer records. Using the 1-10-100 rule, estimate the cost at each stage and give a recommendation.", "Prevention: 2 000 × $1 = $2 000. Correction: 2 000 × $10 = $20 000. Failure: 2 000 × $100 = $200 000. Рекомендация: инвестировать в проверку при вводе (validation rules, обязательные поля, выпадающие списки) и data steward — это в 100 раз дешевле последствий."],
+ ["An ERP cost 8M KZT, but annual benefits are only 2.4M KZT because staff keep using Excel. Calculate first-year ROI and use McKinsey 7S to explain and fix the problem.", "ROI = (2.4 − 8) / 8 = −70%. Система (Systems) работает, проблема в soft-элементах: Skills — сотрудников не обучили; Style — менеджеры продолжают требовать отчёты в Excel; Shared values — нет культуры работы в общей системе. Решение: обучение, требование руководства работать только в ERP, ключевые пользователи-чемпионы, KPI на использование системы."]
+],[
+ ["Using a supermarket POS, explain data, information and knowledge, and which IS types (TPS, MIS) produce them.", "Data — каждая запись кассы: штрихкод, цена, количество, время; её создаёт TPS. Information — недельный отчёт «топ-10 товаров по выручке в каждом магазине»; его строит MIS из данных TPS. Knowledge — понимание, почему товар продаётся лучше вечером, позволяющее менеджеру решить, когда завозить и ставить акции."],
+ ["A cloud migration costs 4M KZT and saves 1.5M KZT per year for 4 years. Calculate ROI and payback period. Recommend.", "Выгода = 1.5 × 4 = 6M. ROI = (6 − 4) / 4 = 50%. Payback = 4 / 1.5 ≈ 2.7 года < 4 лет. Рекомендация: мигрировать. Риски: перенос данных, обучение, зависимость от провайдера, требования локализации персональных данных."],
+ ["A Kazakh online clinic wants to store patient records on a foreign cloud server and use them to train an AI model. Which legal and ethical issues arise, and what should it do?", "Закон РК о персональных данных: базы с персональными данными граждан должны храниться в Казахстане (локализация); нужны согласие и уведомление (notice, consent). Медицинские данные — особо чувствительные. Этика: purpose limitation, privacy, риск bias модели. Решение: основная база в РК, для обучения — анонимизированные (не псевдонимизированные) данные, информированное согласие, контроль доступа."],
+ ["A table Orders(order_id, customer_name, customer_city, product1, product2, product3) causes problems. Name the anomalies and describe how normalisation fixes it.", "Нарушена 1NF: повторяющиеся группы product1–3. Город клиента зависит от клиента, а не от заказа — транзитивная зависимость (нарушение 3NF). Аномалии: update — сменил город, нужно править все заказы; insertion — нельзя добавить клиента без заказа; deletion — удалили последний заказ, пропал клиент. Решение: таблицы Customers(customer_id, name, city), Orders(order_id, customer_id FK), OrderItems(order_id, product_id)."],
+ ["A government wants to put its land registry on a public blockchain to stop fraud. Evaluate the benefits and limits and give a recommendation.", "Плюсы: immutability — запись нельзя тайно изменить, прозрачность и история владения. Ограничения: oracle problem — блокчейн не проверяет, правдива ли запись; фальшивая продажа, внесённая коррумпированным чиновником, останется навсегда; публичный блокчейн открыт всем. Рекомендация: permissioned blockchain с известными участниками, проверка документов до записи, процедура исправления ошибок через новую запись."]
+]];
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const L="abcd";
+// варианты: по k вопросов каждой темы
+const VARS=[0,1,2,3,4].map(v=>{
+  const qs=[];
+  TOPICS.forEach((t,ti)=>{for(let j=0;j<t.k;j++){const i=v*t.k+j;const q=t.q[i];qs.push({id:ti+"-"+i,w:t.w,text:q[0],opts:q[1],ans:q[2],ex:q[3]})}});
+  return {qs,open:OPEN[v]};
+});
+function rng(seed){let s=0;for(const c of seed)s=(s*31+c.charCodeAt(0))>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function order(id){const r=rng("bis135"+id);r();r();const o=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
+const KEY="bis-trainer-v1";
+let S={v:0,mode:"train",a:{},b:{},open:{},pts:{},done:{},end:{},only:false};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let timerId=null;
+
+function key(i){return S.v+":"+i}
+function finished(){return !!S.done[S.v]}
+function reveal(){return S.mode==="train"||finished()}
+
+function renderVars(){
+  $("vars").innerHTML=VARS.map((_,i)=>`<button aria-pressed="${i===S.v}" aria-label="Вариант ${i+1}">${i+1}</button>`).join("");
+  [...$("vars").children].forEach((b,i)=>b.onclick=()=>{S.v=i;save();render()});
+  $("mTrain").setAttribute("aria-pressed",S.mode==="train");$("mExam").setAttribute("aria-pressed",S.mode==="exam");
+}
+function renderA(){
+  const V=VARS[S.v];
+  $("leadA").textContent=S.mode==="train"?"Режим тренировки: после выбора сразу видно, верно ли, и объяснение.":(finished()?"Экзамен завершён: ниже правильные ответы и объяснения.":"Режим экзамена: ответы проверятся, когда нажмёшь «Завершить экзамен» внизу.");
+  $("qa").innerHTML=V.qs.map((q,i)=>{
+    const sel=S.a[key(i)];const ord=order(q.id);const rv=reveal()&&sel!==undefined;
+    const wrong=rv&&sel!==q.ans;
+    const hide=S.only&&finished()&&!(sel===undefined||sel!==q.ans);
+    return `<div class="q${hide?" hide":""}" id="q${i}"><div class="qh"><span class="qn">${i+1}.</span><p class="qt">${esc(q.text)}</p><span class="wk">${q.w}</span></div><div class="opts">${ord.map((o,k)=>{
+      let c="opt";if(sel===o)c+=" sel";if(rv&&o===q.ans)c+=" ok";if(rv&&sel===o&&o!==q.ans)c+=" no";
+      return `<button class="${c}" data-i="${i}" data-o="${o}" ${rv?"disabled":""}><span class="l">${L[k]}</span><span>${esc(q.opts[o])}</span></button>`}).join("")}</div>${rv?`<p class="ex${wrong?" bad":""}"><b>${wrong?"Неверно.":"Верно."}</b> ${esc(q.ex)}</p>`:""}</div>`;
+  }).join("");
+  $("qa").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(b.disabled)return;S.a[key(+b.dataset.i)]=+b.dataset.o;save();renderA();renderStat();if(S.mode==="train"){const el=$("q"+b.dataset.i);el&&el.scrollIntoView({block:"nearest"})}});
+}
+function renderB(){
+  const V=VARS[S.v];
+  $("qb").innerHTML=V.open.map((o,i)=>{const k=key(i),shown=S.open[k],p=S.pts[k];return `<div class="q ob"><div class="qh"><span class="qn">B${i+1}.</span><p class="qt">${esc(o[0])}</p><span class="wk">2 балла</span></div>
+  <textarea id="ta${S.v}_${i}" data-i="${i}" placeholder="Твой ответ">${esc(S.b[k]||"")}</textarea>
+  <div class="row"><button class="btn${shown?"":" y"}" data-show="${i}">${shown?"Скрыть эталон":"Показать эталон"}</button>
+  <div class="pts" aria-label="Самооценка">Мой балл ${[0,1,2].map(n=>`<button data-p="${i}" data-n="${n}" aria-pressed="${p===n}">${n}</button>`).join("")}</div></div>
+  ${shown?`<div class="model">${esc(o[1])}</div>`:""}</div>`}).join("");
+  $("qb").querySelectorAll("textarea").forEach(t=>t.oninput=()=>{S.b[key(+t.dataset.i)]=t.value;save()});
+  $("qb").querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{const k=key(+b.dataset.show);S.open[k]=!S.open[k];save();renderB()});
+  $("qb").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.pts[key(+b.dataset.p)]=+b.dataset.n;save();renderB();renderSum()});
+}
+function scoreA(){const V=VARS[S.v];let ok=0,n=0;const wk={};V.qs.forEach((q,i)=>{const s=S.a[key(i)];wk[q.w]=wk[q.w]||[0,0];wk[q.w][1]++;if(s!==undefined){n++;if(s===q.ans){ok++;wk[q.w][0]++}}});return{ok,n,wk}}
+function scoreB(){let s=0,n=0;for(let i=0;i<5;i++){const p=S.pts[key(i)];if(p!==undefined){s+=p;n++}}return{s,n}}
+function renderStat(){
+  const {ok,n}=scoreA();$("sAns").textContent=n;$("sScore").textContent=ok;
+  $("sScoreW").hidden=!reveal();$("prog").style.width=(n/30*100)+"%";renderSum();
+}
+function renderSum(){
+  const {ok,n,wk}=scoreA(),b=scoreB();
+  if(S.mode==="exam"&&!finished()){
+    $("sum").innerHTML=`<div class="summary"><h3>Готов сдать?</h3><p>Отвечено ${n} из 30. Неотвеченные вопросы считаются неверными.</p><div class="row"><button class="btn y" id="finish">Завершить экзамен</button><button class="btn" id="reset">Начать вариант заново</button></div></div>`;
+    $("finish").onclick=()=>{S.done[S.v]=true;stopTimer();save();render();$("sum").scrollIntoView({behavior:"smooth"})};
+    $("reset").onclick=resetVar;return;
+  }
+  const total=ok+b.s;const weak=Object.entries(wk);
+  $("sum").innerHTML=`<div class="summary"><h3>Итог варианта ${S.v+1}</h3><div class="big">${total} / 40</div>
+  <p>Part A: ${ok} из 30${n<30?` (отвечено ${n})`:""}. Part B: ${b.s} из 10 по самооценке${b.n<5?` (оценено ${b.n} из 5)`:""}.</p>
+  <p>${total<=9.4?"Внимание: 9,4 и меньше на файнале — это F. Повтори слабые недели ниже.":total>=32?"Отличный результат. Попробуй другой вариант в режиме экзамена.":"Посмотри недели, отмеченные красным, и повтори их по конспекту."}</p>
+  <div class="weeks">${weak.map(([w,[a,t]])=>`<div class="${a/t<.6&&n?"lo":""}"><b>${w}</b>${a} из ${t}</div>`).join("")}</div>
+  <div class="row">${finished()?`<button class="btn${S.only?" y":""}" id="only">${S.only?"Показать все вопросы":"Показать только ошибки"}</button>`:""}<button class="btn" id="reset">Начать вариант заново</button></div></div>`;
+  $("reset").onclick=resetVar;
+  if($("only"))$("only").onclick=()=>{S.only=!S.only;save();renderA();renderSum()};
+}
+function resetVar(){
+  for(const o of [S.a,S.b,S.open,S.pts])for(const k of Object.keys(o))if(k.startsWith(S.v+":"))delete o[k];
+  delete S.done[S.v];delete S.end[S.v];S.only=false;save();render();window.scrollTo({top:0,behavior:"smooth"});
+}
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
+function tick(){
+  const left=Math.max(0,(S.end[S.v]||0)-Date.now());const s=Math.floor(left/1000);
+  $("timer").textContent=Math.floor(s/3600)+":"+String(Math.floor(s/60)%60).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+  if(left<=0&&!finished()){S.done[S.v]=true;stopTimer();save();render()}
+}
+function setupTimer(){
+  stopTimer();const on=S.mode==="exam"&&!finished();$("timerW").hidden=!on;
+  if(on){if(!S.end[S.v]){S.end[S.v]=Date.now()+2*3600*1000;save()}tick();timerId=setInterval(tick,1000)}
+}
+function render(){renderVars();renderA();renderB();renderStat();setupTimer()}
+$("mTrain").onclick=()=>{S.mode="train";save();render()};
+$("mExam").onclick=()=>{S.mode="exam";save();render()};
+try{const hot=window.claude&&window.claude.hot;if(hot){hot.snapshot&&hot.snapshot(()=>S);hot.ready&&hot.ready(d=>{if(d&&typeof d.v==='number'){S=Object.assign(S,d);render()}})}}catch(e){}
+render();
+}
+</script>
+</body>
+</html>
